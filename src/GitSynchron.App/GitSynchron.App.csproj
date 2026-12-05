@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\GitSynchron.Core\GitSynchron.Core.csproj" />
+    <ProjectReference Include="..\GitSynchron.Infrastructure\GitSynchron.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

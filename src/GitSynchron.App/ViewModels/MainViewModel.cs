@@ -1,12 +1,13 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using GitSynchron.Core.GitHub;
+using GitSynchron.Core.Abstractions.GitHub;
+using GitSynchron.Core.Models.GitHub;
 using Microsoft.Extensions.Logging;
 
 namespace GitSynchron.App.ViewModels;
 
-public partial class MainViewModel : ObservableObject
+public partial class MainViewModel : ViewModelBase
 {
     private readonly IGitHubApiClient _api;
     private readonly ILogger<MainViewModel> _logger;

@@ -1,9 +1,10 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using GitSynchron.Core.GitHub;
+using GitSynchron.Core.Abstractions.GitHub;
+using GitSynchron.Core.Services;
 
-namespace GitSynchron.Core.Tests;
+namespace GitSynchron.Tests;
 
 public sealed class GitHubApiClientTests
 {

@@ -1,5 +1,6 @@
-namespace GitSynchron.Core.Data;
+namespace GitSynchron.Core.Models.Data;
 
+/// <summary>Запись о репозитории, отслеживаемая синхронизацией.</summary>
 public sealed class SyncItem
 {
     public long Id { get; set; }

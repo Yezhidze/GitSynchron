@@ -19,13 +19,13 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore GitSynchron.slnx
+        run: dotnet restore GitSynchron.sln
 
       - name: Build
-        run: dotnet build GitSynchron.slnx -c Release --no-restore
+        run: dotnet build GitSynchron.sln -c Release --no-restore
 
       - name: Test
-        run: dotnet test GitSynchron.slnx -c Release --no-build --collect:"XPlat Code Coverage" --results-directory coverage
+        run: dotnet test GitSynchron.sln -c Release --no-build --collect:"XPlat Code Coverage" --results-directory coverage
 
       - name: Upload coverage
         uses: actions/upload-artifact@v4
@@ -48,7 +48,7 @@ jobs:
         run: dotnet tool restore
 
       - name: Build docs
-        run: dotnet tool run docfx docfx.json
+        run: dotnet tool run docfx docs/docfx.json
 
       - name: Upload docs artifact
         uses: actions/upload-artifact@v4

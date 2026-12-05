@@ -1,0 +1,23 @@
+# Default: LF, текстовые файлы
+* text=auto
+
+# Явные текстовые типы
+*.cs text eol=crlf
+*.csproj text eol=crlf
+*.sln text eol=crlf
+*.axaml text eol=crlf
+*.json text eol=crlf
+*.md text
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Бинарные файлы
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+*.svg binary

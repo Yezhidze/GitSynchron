@@ -1,21 +1,17 @@
-using GitSynchron.Core.Data;
-using GitSynchron.Core.GitHub;
+using GitSynchron.Core.Abstractions.GitHub;
+using GitSynchron.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GitSynchron.Core;
 
+/// <summary>Расширения для регистрации сервисов ядра в DI-контейнере.</summary>
 public static class ServiceCollectionExtensions
 {
-    /// <summary>
-    /// Регистрирует сервисы GitSynchron.Core: клиент GitHub API
-    /// (как типизированный HttpClient) и репозиторий SQLite/Dapper.
-    /// </summary>
+    /// <summary>Регистрирует сервисы GitSynchron.Core.</summary>
     /// <param name="services">Коллекция сервисов.</param>
-    /// <param name="gitHubToken">Необязательный персональный токен GitHub.</param>
-    /// <param name="connectionString">Строка подключения SQLite.</param>
+    /// <param name="gitHubToken">Необязательный персональный токен GitHub API.</param>
     public static IServiceCollection AddGitSynchronCore(
         this IServiceCollection services,
-        string connectionString,
         string? gitHubToken = null)
     {
         services.AddHttpClient<IGitHubApiClient, GitHubApiClient>(client =>
@@ -29,8 +25,6 @@ public static class ServiceCollectionExtensions
                     new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", gitHubToken);
             }
         });
-
-        services.AddSingleton<ISyncItemRepository>(new SyncItemRepository(connectionString));
 
         return services;
     }
