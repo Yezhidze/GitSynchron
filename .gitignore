@@ -1,0 +1,33 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+## Visual Studio Code
+.vscode/
+
+## Rider
+.idea/
+
+## Avalonia / desktop
+*.db
+*.db-shm
+*.db-wal
+
+## Test results
+coverage/
+TestResults/
+
+## DocFX output
+docs/_site/
+docs/obj/
+obj/
+site/
+
+## OS
+.DS_Store
+Thumbs.db

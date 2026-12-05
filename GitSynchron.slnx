@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GitSynchron.App/GitSynchron.App.csproj" />
+    <Project Path="src/GitSynchron.Core/GitSynchron.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GitSynchron.Core.Tests/GitSynchron.Core.Tests.csproj" />
+  </Folder>
+</Solution>

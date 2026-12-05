@@ -1,0 +1,7 @@
+apiRules:
+  - exclude:
+      uidRegex: ^GitSynchron.Core.GitHub.GitHubRepositoryDto$
+      type: Type
+  - exclude:
+      uidRegex: ^Global
+      type: Namespace
