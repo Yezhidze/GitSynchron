@@ -37,7 +37,7 @@ GitSynchron построен по принципу чистой архитект
 2. `GitHubApiClient` выполняет HTTP-запрос к GitHub API и маппит ответ
    в модели `GitHubRepository`.
 3. Репозиторий `ISyncItemRepository` (реализация в Infrastructure) сохраняет
-   состояние синхронизации в SQLite.
+   историю операций в локальную SQLite-базу (журнал удалений).
 
 ## Зависимости
 
