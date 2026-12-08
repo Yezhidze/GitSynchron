@@ -31,3 +31,4 @@ site/
 ## OS
 .DS_Store
 Thumbs.db
+.gigatool/

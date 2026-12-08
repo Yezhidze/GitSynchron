@@ -33,5 +33,3 @@ git branch -d feature/my-feature
 
 - Сообщения коммитов — [Conventional Commits](https://www.conventionalcommits.org/ru/v1.0.0/).
 - Версии — [SemVer](https://semver.org/lang/ru/).
-- Расчёт следующей версии выполняется по набору коммитов
-  (см. навык `commit-conventions`).
