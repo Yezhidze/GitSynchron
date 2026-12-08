@@ -1,0 +1,13 @@
+- name: Главная
+  href: index.md
+- name: Статьи
+  href: articles/
+  items:
+    - name: Начало работы
+      href: articles/getting-started.md
+    - name: Архитектура
+      href: articles/architecture.md
+    - name: CI/CD
+      href: articles/ci-cd.md
+    - name: Git flow
+      href: articles/git-flow.md

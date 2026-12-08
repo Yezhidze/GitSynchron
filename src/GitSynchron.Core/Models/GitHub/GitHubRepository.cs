@@ -1,5 +1,6 @@
-namespace GitSynchron.Core.GitHub;
+namespace GitSynchron.Core.Models.GitHub;
 
+/// <summary>Модель репозитория GitHub, возвращаемая API.</summary>
 public sealed record GitHubRepository(
     long Id,
     string Name,

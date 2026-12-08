@@ -1,9 +1,12 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Controls.Templates;
 using GitSynchron.App.ViewModels;
 using GitSynchron.App.Views;
 using GitSynchron.Core;
+using GitSynchron.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -23,6 +26,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _host = CreateHost();
+            DataTemplates.Add(_host.Services.GetRequiredService<ViewLocator>());
 
             desktop.MainWindow = new MainWindow
             {
@@ -40,12 +44,13 @@ public partial class App : Application
             .ConfigureServices((context, services) =>
             {
                 services.AddSingleton<MainViewModel>();
-                services.AddSingleton<ViewModelLocator>();
+                services.AddSingleton<ViewLocator>();
 
                 var connectionString = "Data Source=gitsynchron.db";
                 var token = context.Configuration["GitHub:Token"];
 
-                services.AddGitSynchronCore(connectionString, token);
+                services.AddGitSynchronCore(token);
+                services.AddGitSynchronInfrastructure(connectionString);
             })
             .Build();
 }

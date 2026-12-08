@@ -1,0 +1,8 @@
+- name: Начало работы
+  href: getting-started.md
+- name: Архитектура
+  href: architecture.md
+- name: CI/CD
+  href: ci-cd.md
+- name: Git flow
+  href: git-flow.md

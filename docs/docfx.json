@@ -2,16 +2,18 @@
   "$schema": "https://aka.ms/docfx/schemas/2.0.0/config.json",
   "metadata": [
     {
-      "src": "src/GitSynchron.Core/GitSynchron.Core.csproj",
+      "src": {
+        "files": ["**/*.csproj"],
+        "src": "../src"
+      },
       "dest": "obj/api",
-      "filter": "docs/filterConfig.yml"
+      "filter": "filterConfig.yml"
     }
   ],
   "build": {
     "content": [
       {
         "files": ["**/*.md", "**/toc.yml"],
-        "src": "docs",
         "exclude": ["obj/**"]
       },
       {
@@ -21,8 +23,7 @@
     ],
     "resource": [
       {
-        "files": ["images/**"],
-        "src": "docs"
+        "files": ["images/**"]
       }
     ],
     "globalMetadata": {
@@ -30,7 +31,7 @@
       "_appFooter": "© GitSynchron. Документация генерируется DocFX.",
       "_enableSearch": "true"
     },
-    "dest": "docs/_site",
+    "dest": "_site",
     "template": ["default"]
   }
 }

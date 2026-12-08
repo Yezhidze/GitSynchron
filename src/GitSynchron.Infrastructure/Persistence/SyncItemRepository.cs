@@ -1,24 +1,13 @@
 using System.Data;
 using System.Globalization;
 using Dapper;
+using GitSynchron.Core.Abstractions.Data;
+using GitSynchron.Core.Models.Data;
 using Microsoft.Data.Sqlite;
 
-namespace GitSynchron.Core.Data;
+namespace GitSynchron.Infrastructure.Persistence;
 
-internal sealed class DateTimeOffsetHandler : SqlMapper.TypeHandler<DateTimeOffset>
-{
-    public override void SetValue(IDbDataParameter parameter, DateTimeOffset value)
-    {
-        parameter.Value = value.ToString("O", CultureInfo.InvariantCulture);
-    }
-
-    public override DateTimeOffset Parse(object value) =>
-        DateTimeOffset.Parse(
-            Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.RoundtripKind);
-}
-
+/// <summary>SQLite-репозиторий записей синхронизации (Dapper).</summary>
 public sealed class SyncItemRepository : ISyncItemRepository
 {
     private readonly string _connectionString;
@@ -85,4 +74,18 @@ public sealed class SyncItemRepository : ISyncItemRepository
 
         return connection;
     }
+}
+
+internal sealed class DateTimeOffsetHandler : SqlMapper.TypeHandler<DateTimeOffset>
+{
+    public override void SetValue(IDbDataParameter parameter, DateTimeOffset value)
+    {
+        parameter.Value = value.ToString("O", CultureInfo.InvariantCulture);
+    }
+
+    public override DateTimeOffset Parse(object value) =>
+        DateTimeOffset.Parse(
+            Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind);
 }

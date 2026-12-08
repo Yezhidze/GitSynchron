@@ -1,6 +1,7 @@
-using GitSynchron.Core.Data;
+using GitSynchron.Core.Models.Data;
+using GitSynchron.Infrastructure.Persistence;
 
-namespace GitSynchron.Core.Tests;
+namespace GitSynchron.Tests;
 
 public sealed class SyncItemRepositoryTests : IDisposable
 {

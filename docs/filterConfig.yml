@@ -1,6 +1,9 @@
 apiRules:
   - exclude:
-      uidRegex: ^GitSynchron.Core.GitHub.GitHubRepositoryDto$
+      uidRegex: ^GitSynchron\.Core\.Services\.GitHubRepositoryDto$
+      type: Type
+  - exclude:
+      uidRegex: ^GitSynchron\.App\.ViewModels\.MainViewModel$
       type: Type
   - exclude:
       uidRegex: ^Global

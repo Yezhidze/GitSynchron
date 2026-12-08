@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace GitSynchron.Core.GitHub;
+namespace GitSynchron.Core.Services;
 
 internal sealed record GitHubRepositoryDto(
     [property: JsonPropertyName("id")] long Id,
