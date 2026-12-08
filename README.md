@@ -1,6 +1,6 @@
 # GitSynchron
 
-Десктопное приложение для синхронизации репозиториев через GitHub API.
+Десктопное приложение для синхронизации и удаления репозиториев через GitHub API.
 Стек: **C# / .NET 10, Avalonia UI, MVVM (CommunityToolkit), SQLite + Dapper, xUnit**.
 Документация — **DocFX**, CI/CD — **GitHub Actions**.
 
