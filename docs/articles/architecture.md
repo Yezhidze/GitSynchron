@@ -12,9 +12,9 @@ GitSynchron построен по принципу чистой архитект
 - **Abstractions/** — интерфейсы сервисов и репозиториев
   (`IGitHubService`, `ILogRepository`).
 - **Models/** — доменные модели (`Repo`, `GitHubUser`) и `Models/Journal`:
-  запись журнала `LogEntry` с перечислениями `LogAction` и `LogResult`.
-- **Services/** — `GitHubService` (запросы к GitHub REST API) и
-  `GitHubErrorTranslator` (понятные сообщения об ошибках).
+  запись журнала `LogEntry` с перечислениями `LogAction` и `LogResult`, итог операции `OperationSummary`.
+- **Services/** — `GitHubService` (запросы к GitHub REST API),
+  `GitHubErrorTranslator` (понятные сообщения об ошибках) и `JournalService` (запись событий в журнал).
 - **Exceptions/** — типизированные исключения домена (`GitHubApiException`,
   `GitSynchronException`).
 
@@ -24,7 +24,7 @@ GitSynchron построен по принципу чистой архитект
 
 - **Persistence/** — `LogDatabase` (путь к базе в папке данных пользователя и
   создание таблицы `Log` при первом запуске), `LogRepository` (запись, чтение и
-  экспорт журнала в CSV через Dapper) и `CsvWriter` (экранирование запятых и кавычек).
+  экспорт журнала в CSV через Dapper) и `CsvWriter` (разделитель `;`, экранирование значений).
 - **ServiceCollectionExtensions** — метод `AddGitSynchronInfrastructure()`
   регистрирует журнал в DI и сразу создаёт базу, если её нет.
 
@@ -33,10 +33,11 @@ GitSynchron построен по принципу чистой архитект
 Тонкий слой представления (Avalonia UI).
 
 - **ViewModels/** — view-модели экранов: `LoginViewModel`, `ReposViewModel`
-  (+ `RepoItemViewModel`), `ConfirmViewModel`, `DeleteViewModel` и
+  (+ `RepoItemViewModel`), `ConfirmViewModel`, `DeleteViewModel`, `JournalViewModel` и
   `MainViewModel`, который переключает экраны.
+- **Services/** — `IFileDialogService` и `FileDialogService`: окно «Сохранить как» через `StorageProvider`.
 - **Models/** — `DeletionResult`, строка итогового отчёта об удалении.
-- **Views/** — главное окно (`MainWindow`) и экраны `LoginView`, `ReposView`, `ConfirmView`, `DeleteView`.
+- **Views/** — главное окно (`MainWindow`) и экраны `LoginView`, `ReposView`, `ConfirmView`, `DeleteView`, `JournalView`.
 - **ViewLocator.cs** — сопоставляет view-модель с представлением по соглашению.
 
 ## Поток данных
@@ -46,9 +47,12 @@ GitSynchron построен по принципу чистой архитект
    постранично по 100), фильтрует и отмечает их.
 3. `ConfirmViewModel` показывает предупреждение, `DeleteViewModel` удаляет
    репозитории по одному (`DeleteRepositoryAsync`) и собирает отчёт.
-4. Журнал `ILogRepository` (реализация `LogRepository` в Infrastructure) хранит
-   историю операций в локальной SQLite-базе и умеет выгружать её в CSV.
-   Запись из экранов удаления будет подключена на следующем шаге.
+4. Каждое действие записывается в журнал через `JournalService` → `ILogRepository`
+   (реализация `LogRepository` в Infrastructure, локальная база SQLite). Все репозитории одного запуска
+   удаления получают общий `OperationId`.
+5. `JournalViewModel` показывает журнал с фильтрами и выгружает показанные записи в CSV.
+
+Подробнее: [GitHub API и интерфейс](github-and-ui.md), [База данных и журнал](journal.md).
 
 ## Зависимости
 
@@ -56,7 +60,7 @@ GitSynchron построен по принципу чистой архитект
 App → Core
 App → Infrastructure
 Infrastructure → Core
-Tests → Core, Infrastructure
+Tests → Core, Infrastructure, App
 ```
 
 Core не зависит от Infrastructure и UI, что упрощает тестирование и замену
