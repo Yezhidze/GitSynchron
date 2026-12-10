@@ -26,6 +26,12 @@ public static class ServiceCollectionExtensions
             }
         });
 
+        // Новый сервис GitHub: токен передаётся в каждый запрос, поэтому здесь его нет.
+        services.AddHttpClient<IGitHubService, GitHubService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+
         return services;
     }
 }
