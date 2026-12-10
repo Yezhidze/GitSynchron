@@ -1,3 +1,8 @@
+# CI/CD проекта GitSynchron.
+#   build-test — сборка и тесты на каждый Pull Request и push в develop/main (с итогами тестов);
+#   publish    — сборка программы под Windows, Linux и macOS (артефакты для скачивания);
+#   docs       — сборка документации DocFX;
+#   pages      — публикация документации на GitHub Pages (только после push в main).
 name: CI
 
 on:
@@ -5,16 +10,26 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  # Кнопка «Run workflow» на вкладке Actions: можно запустить вручную для любой ветки.
+  workflow_dispatch:
+
+# По умолчанию токену workflow разрешено только читать репозиторий.
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
   build-test:
     name: Build & test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -25,22 +40,86 @@ jobs:
         run: dotnet build GitSynchron.sln -c Release --no-restore
 
       - name: Test
-        run: dotnet test GitSynchron.sln -c Release --no-build --collect:"XPlat Code Coverage" --results-directory coverage
+        run: >
+          dotnet test GitSynchron.sln -c Release --no-build
+          --logger "trx;LogFileName=results.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
 
-      - name: Upload coverage
-        uses: actions/upload-artifact@v4
+      # Итоги тестов на странице запуска (Summary): сколько всего, прошло, упало и какие упали.
+      - name: Test summary
+        if: always()
+        run: |
+          file=$(find TestResults -name '*.trx' | head -n 1)
+          if [ -z "$file" ]; then
+            echo "### Тесты не запускались" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          counters=$(grep -o '<Counters [^>]*>' "$file")
+          total=$(echo "$counters" | grep -o ' total="[0-9]*"' | grep -o '[0-9]*')
+          passed=$(echo "$counters" | grep -o ' passed="[0-9]*"' | grep -o '[0-9]*')
+          failed=$(echo "$counters" | grep -o ' failed="[0-9]*"' | grep -o '[0-9]*')
+          {
+            echo "### Результаты тестов"
+            echo ""
+            echo "| Всего | Прошло | Упало |"
+            echo "|---|---|---|"
+            echo "| $total | $passed | $failed |"
+            if [ "$failed" != "0" ]; then
+              echo ""
+              echo "Упавшие тесты:"
+              grep -o 'testName="[^"]*"[^>]*outcome="Failed"' "$file" | sed 's/testName="\([^"]*\)".*/- \1/'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
         with:
-          name: coverage
-          path: coverage
+          name: test-results
+          path: TestResults
+
+  publish:
+    name: Publish (${{ matrix.rid }})
+    needs: build-test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Все платформы собираются на Linux: .NET умеет собирать программу под другую ОС.
+        rid: [win-x64, linux-x64, osx-x64, osx-arm64]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      # self-contained: вместе с программой кладётся среда .NET,
+      # поэтому на компьютере проверяющего не нужно ставить .NET 10.
+      - name: Publish
+        run: >
+          dotnet publish src/GitSynchron.App/GitSynchron.App.csproj
+          -c Release
+          -r ${{ matrix.rid }}
+          --self-contained true
+          -o publish/${{ matrix.rid }}
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: GitSynchron-${{ matrix.rid }}
+          path: publish/${{ matrix.rid }}
 
   docs:
     name: Build documentation (DocFX)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
 
@@ -50,16 +129,26 @@ jobs:
       - name: Build docs
         run: dotnet tool run docfx docs/docfx.json
 
-      - name: Upload docs artifact
-        uses: actions/upload-artifact@v4
+      # Готовый сайт упаковывается в специальный артефакт, который понимает GitHub Pages.
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
         with:
-          name: docs-site
           path: docs/_site
 
-      - name: Deploy to GitHub Pages
-        if: github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: docs/_site
-          publish_branch: gh-pages
+  pages:
+    name: Deploy to GitHub Pages
+    needs: docs
+    # Публикуем только то, что попало в main; Pull Request только проверяет, что сайт собирается.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Права нужны только этой задаче: публикация на Pages и подтверждение, что запуск идёт из этого репозитория.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
