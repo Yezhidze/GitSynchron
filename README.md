@@ -31,7 +31,6 @@
 | 8. DocFX и сдача | Документация, README, релиз `v1.0` | ⏳ |
 
 Пока окон нет, приложение запускается и показывает заглушку «Экран ещё не создан». Логика экранов уже готова во view-моделях.
-Подробный отчёт о проделанной работе — в [docs/articles/report.md](docs/articles/report.md).
 
 ## Технологии
 
@@ -111,7 +110,7 @@ GitSynchron/
 │   ├── docfx.json
 │   ├── index.md
 │   ├── toc.yml
-│   └── articles/ (architecture, ci-cd, getting-started, git-flow, report)
+│   └── articles/ (architecture, ci-cd, getting-started, git-flow)
 ├── src/
 │   ├── GitSynchron.Core/            # Модели, IGitHubService, GitHubService, ошибки
 │   ├── GitSynchron.Infrastructure/  # Persistence (SQLite + Dapper)
