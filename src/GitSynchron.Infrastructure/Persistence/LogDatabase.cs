@@ -51,8 +51,28 @@ public static class LogDatabase
                 Repository   TEXT NULL,
                 Action       TEXT NOT NULL,
                 Result       TEXT NOT NULL,
-                ErrorMessage TEXT NULL
+                ErrorMessage TEXT NULL,
+                OperationId  TEXT NULL
             );
             """);
+
+        // Миграция: у базы, созданной в старой версии, нет столбца OperationId. Добавляем его.
+        AddOperationIdColumnIfMissing(connection);
+
+        connection.Execute("CREATE INDEX IF NOT EXISTS IX_Log_OperationId ON Log (OperationId);");
+    }
+
+    /// <summary>
+    /// Смотрит, какие столбцы есть в таблице <c>Log</c> (<c>PRAGMA table_info</c>),
+    /// и при необходимости добавляет <c>OperationId</c>. Старые записи получат в нём <c>NULL</c>.
+    /// </summary>
+    private static void AddOperationIdColumnIfMissing(SqliteConnection connection)
+    {
+        IEnumerable<string> columns = connection.Query<string>("SELECT name FROM pragma_table_info('Log');");
+
+        if (!columns.Contains("OperationId", StringComparer.OrdinalIgnoreCase))
+        {
+            connection.Execute("ALTER TABLE Log ADD COLUMN OperationId TEXT NULL;");
+        }
     }
 }

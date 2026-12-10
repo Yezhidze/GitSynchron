@@ -19,6 +19,9 @@ public static class ServiceCollectionExtensions
             client.Timeout = TimeSpan.FromSeconds(30);
         });
 
+        // Запись в журнал из программы (ILogRepository регистрирует проект Infrastructure).
+        services.AddSingleton<JournalService>();
+
         return services;
     }
 }

@@ -27,6 +27,13 @@ public sealed class LogEntry
     /// <summary>Текст ошибки; <c>null</c>, если действие прошло успешно.</summary>
     public string? ErrorMessage { get; init; }
 
+    /// <summary>
+    /// Номер операции удаления. Все репозитории, удалённые за один запуск удаления,
+    /// получают один и тот же номер, и по нему можно собрать отчёт об этой операции.
+    /// Для входа и загрузки списка — <c>null</c>.
+    /// </summary>
+    public Guid? OperationId { get; init; }
+
     /// <summary>Действие по-русски, для таблицы и CSV.</summary>
     public string ActionText => Action switch
     {
@@ -35,6 +42,12 @@ public sealed class LogEntry
         LogAction.Delete => "Удаление",
         _ => Action.ToString(),
     };
+
+    /// <summary>Время действия по местным часам пользователя (в базе оно хранится в UTC).</summary>
+    public DateTimeOffset LocalTime => Timestamp.ToLocalTime();
+
+    /// <summary>Действие закончилось успехом (для бейджа в таблице журнала).</summary>
+    public bool IsSuccess => Result == LogResult.Success;
 
     /// <summary>Результат по-русски, для таблицы и CSV.</summary>
     public string ResultText => Result == LogResult.Success ? "Успех" : "Ошибка";

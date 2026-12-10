@@ -11,7 +11,10 @@ namespace GitSynchron.Infrastructure.Persistence;
 public sealed class LogRepository : ILogRepository
 {
     private const string SelectAllSql =
-        "SELECT Id, Timestamp, Account, Repository, Action, Result, ErrorMessage FROM Log ORDER BY Timestamp DESC, Id DESC;";
+        "SELECT Id, Timestamp, Account, Repository, Action, Result, ErrorMessage, OperationId FROM Log ORDER BY Timestamp DESC, Id DESC;";
+
+    private const string SelectOperationSql =
+        "SELECT Id, Timestamp, Account, Repository, Action, Result, ErrorMessage, OperationId FROM Log WHERE OperationId = @OperationId ORDER BY Timestamp, Id;";
 
     private readonly string _connectionString;
 
@@ -38,8 +41,8 @@ public sealed class LogRepository : ILogRepository
         // так в журнал нельзя внедрить SQL, а кавычки в тексте ошибки ничего не ломают.
         await connection.ExecuteAsync(new CommandDefinition(
             """
-            INSERT INTO Log (Timestamp, Account, Repository, Action, Result, ErrorMessage)
-            VALUES (@Timestamp, @Account, @Repository, @Action, @Result, @ErrorMessage);
+            INSERT INTO Log (Timestamp, Account, Repository, Action, Result, ErrorMessage, OperationId)
+            VALUES (@Timestamp, @Account, @Repository, @Action, @Result, @ErrorMessage, @OperationId);
             """,
             new
             {
@@ -50,6 +53,7 @@ public sealed class LogRepository : ILogRepository
                 Action = entry.Action.ToString(),
                 Result = entry.Result.ToString(),
                 entry.ErrorMessage,
+                OperationId = entry.OperationId?.ToString(),
             },
             cancellationToken: ct));
     }
@@ -57,27 +61,27 @@ public sealed class LogRepository : ILogRepository
     /// <inheritdoc />
     public async Task<IReadOnlyList<LogEntry>> GetEntriesAsync(CancellationToken ct = default)
     {
-        await using var connection = new SqliteConnection(_connectionString);
-        await connection.OpenAsync(ct);
+        return await QueryEntriesAsync(SelectAllSql, null, ct);
+    }
 
-        IEnumerable<LogRow> rows =
-            await connection.QueryAsync<LogRow>(new CommandDefinition(SelectAllSql, cancellationToken: ct));
-
-        var entries = new List<LogEntry>();
-        foreach (LogRow row in rows)
-        {
-            entries.Add(row.ToEntry());
-        }
-
-        return entries;
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<LogEntry>> GetOperationEntriesAsync(Guid operationId, CancellationToken ct = default)
+    {
+        return await QueryEntriesAsync(SelectOperationSql, new { OperationId = operationId.ToString() }, ct);
     }
 
     /// <inheritdoc />
     public async Task<int> ExportCsvAsync(string filePath, CancellationToken ct = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-
         IReadOnlyList<LogEntry> entries = await GetEntriesAsync(ct);
+        return await ExportCsvAsync(filePath, entries, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<int> ExportCsvAsync(string filePath, IReadOnlyList<LogEntry> entries, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        ArgumentNullException.ThrowIfNull(entries);
 
         // UTF8Encoding(true) добавляет в начало файла BOM: по нему Excel понимает, что это UTF-8.
         await using var writer = new StreamWriter(filePath, append: false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
@@ -94,6 +98,24 @@ public sealed class LogRepository : ILogRepository
         }
 
         return entries.Count;
+    }
+
+    /// <summary>Выполняет запрос к таблице Log и превращает строки в <see cref="LogEntry"/>.</summary>
+    private async Task<IReadOnlyList<LogEntry>> QueryEntriesAsync(string sql, object? parameters, CancellationToken ct)
+    {
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync(ct);
+
+        IEnumerable<LogRow> rows =
+            await connection.QueryAsync<LogRow>(new CommandDefinition(sql, parameters, cancellationToken: ct));
+
+        var entries = new List<LogEntry>();
+        foreach (LogRow row in rows)
+        {
+            entries.Add(row.ToEntry());
+        }
+
+        return entries;
     }
 
     /// <summary>
@@ -116,6 +138,8 @@ public sealed class LogRepository : ILogRepository
 
         public string? ErrorMessage { get; set; }
 
+        public string? OperationId { get; set; }
+
         public LogEntry ToEntry()
         {
             return new LogEntry
@@ -127,6 +151,7 @@ public sealed class LogRepository : ILogRepository
                 Action = Enum.Parse<LogAction>(Action),
                 Result = Enum.Parse<LogResult>(Result),
                 ErrorMessage = ErrorMessage,
+                OperationId = Guid.TryParse(OperationId, out Guid id) ? id : null,
             };
         }
     }
