@@ -1,5 +1,5 @@
 # CI/CD проекта GitSynchron.
-#   build-test — сборка и тесты на каждый Pull Request и push в develop/main (с итогами тестов);
+#   build-test — сборка и тесты на каждый Pull Request и push в develop, main и feature-ветки (с итогами тестов);
 #   publish    — сборка программы под Windows, Linux и macOS (артефакты для скачивания);
 #   docs       — сборка документации DocFX;
 #   pages      — публикация документации на GitHub Pages (только после push в main).
@@ -7,7 +7,8 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    # feature/** — чтобы ошибка была видна сразу после push, ещё до открытия Pull Request.
+    branches: [main, develop, 'feature/**']
   pull_request:
     branches: [main, develop]
   # Кнопка «Run workflow» на вкладке Actions: можно запустить вручную для любой ветки.
