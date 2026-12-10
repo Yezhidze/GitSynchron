@@ -1,0 +1,71 @@
+<UserControl
+    x:Class="GitSynchron.App.Views.DeleteView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:GitSynchron.App.ViewModels"
+    xmlns:models="using:GitSynchron.App.Models"
+    x:DataType="vm:DeleteViewModel">
+
+    <DockPanel>
+        <TextBlock
+            DockPanel.Dock="Top"
+            Text="Удаление репозиториев"
+            FontSize="22"
+            FontWeight="Bold"
+            Margin="0,0,0,12" />
+
+        <!-- Полоса прогресса: ProgressPercent считается во view-модели (0–100) -->
+        <ProgressBar DockPanel.Dock="Top" Minimum="0" Maximum="100" Value="{Binding ProgressPercent}" Height="14" />
+
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,8,0,12">
+            <StackPanel Spacing="4">
+                <TextBlock>
+                    <Run Text="Обработано: " />
+                    <Run Text="{Binding ProcessedCount}" />
+                    <Run Text=" из " />
+                    <Run Text="{Binding TotalCount, Mode=OneWay}" />
+                </TextBlock>
+                <!-- Какой репозиторий удаляется сейчас -->
+                <TextBlock
+                    Text="{Binding CurrentRepoName, StringFormat='Сейчас: {0}'}"
+                    IsVisible="{Binding CurrentRepoName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Opacity="0.7" />
+                <!-- Итог после окончания -->
+                <TextBlock
+                    Text="{Binding Summary}"
+                    IsVisible="{Binding IsFinished}"
+                    FontWeight="SemiBold" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Остановить" Command="{Binding StopCommand}" Classes="danger" VerticalAlignment="Top" />
+        </Grid>
+
+        <Button
+            DockPanel.Dock="Bottom"
+            Content="Назад к списку"
+            Command="{Binding BackCommand}"
+            IsVisible="{Binding IsFinished}"
+            HorizontalAlignment="Right"
+            Margin="0,12,0,0" />
+
+        <!-- Отчёт: строка добавляется по мере удаления -->
+        <DataGrid
+            ItemsSource="{Binding Results}"
+            AutoGenerateColumns="False"
+            IsReadOnly="True"
+            GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn x:DataType="models:DeletionResult" Header="Репозиторий" Binding="{Binding FullName, Mode=OneWay}" Width="220" />
+                <DataGridTextColumn x:DataType="models:DeletionResult" Header="Результат" Binding="{Binding StatusText, Mode=OneWay}" Width="110" />
+                <!-- Причина может быть длинной, поэтому текст переносится на новые строки -->
+                <DataGridTemplateColumn Header="Причина" Width="*">
+                    <DataTemplate x:DataType="models:DeletionResult">
+                        <TextBlock
+                            Margin="12,6"
+                            Text="{Binding Error}"
+                            TextWrapping="Wrap" />
+                    </DataTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
