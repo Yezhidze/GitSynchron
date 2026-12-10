@@ -89,13 +89,19 @@
             </Grid>
         </Border>
 
-        <Button
+        <!-- После окончания: «Сохранить отчёт» (текст из журнала) и «Назад к списку» -->
+        <Grid
             DockPanel.Dock="Bottom"
-            Content="Назад к списку"
-            Command="{Binding BackCommand}"
+            ColumnDefinitions="*,Auto,Auto"
             IsVisible="{Binding IsFinished}"
-            HorizontalAlignment="Right"
-            Margin="0,12,0,0" />
+            Margin="0,12,0,0">
+            <TextBlock
+                Text="{Binding ReportStatus}"
+                VerticalAlignment="Center"
+                TextWrapping="Wrap" />
+            <Button Grid.Column="1" Content="Сохранить отчёт" Command="{Binding SaveReportCommand}" Margin="12,0,8,0" />
+            <Button Grid.Column="2" Content="Назад к списку" Command="{Binding BackCommand}" />
+        </Grid>
 
         <!-- Отчёт: строка добавляется по мере удаления -->
         <DataGrid
