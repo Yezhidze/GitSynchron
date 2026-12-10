@@ -76,5 +76,8 @@
         <Style Selector="Border.badge.public"><Setter Property="Background" Value="#1F4E79" /></Style>
         <Style Selector="Border.badge.archived"><Setter Property="Background" Value="#B35C1E" /></Style>
         <Style Selector="Border.badge.fork"><Setter Property="Background" Value="#2E7D4F" /></Style>
+        <!-- Бейджи результата в журнале: «Успех» зелёный, «Ошибка» красный -->
+        <Style Selector="Border.badge.success"><Setter Property="Background" Value="#2E7D4F" /></Style>
+        <Style Selector="Border.badge.error"><Setter Property="Background" Value="#B3261E" /></Style>
     </Application.Styles>
 </Application>

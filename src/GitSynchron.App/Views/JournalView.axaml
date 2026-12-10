@@ -1,0 +1,111 @@
+<UserControl
+    x:Class="GitSynchron.App.Views.JournalView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:GitSynchron.App.ViewModels"
+    xmlns:journal="using:GitSynchron.Core.Models.Journal"
+    x:DataType="vm:JournalViewModel">
+
+    <DockPanel>
+        <!-- Верх: заголовок и кнопки «Экспорт в CSV» и «Назад» -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,12">
+            <TextBlock Text="Журнал операций" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Экспорт в CSV" Command="{Binding ExportCommand}" Classes="accent" Margin="0,0,8,0" />
+            <Button Grid.Column="2" Content="Назад" Command="{Binding BackCommand}" />
+        </Grid>
+
+        <!-- Фильтры: дата с / по, результат, поиск -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="0,0,0,8">
+            <TextBlock Text="С:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <DatePicker Grid.Column="1" SelectedDate="{Binding DateFrom}" />
+            <TextBlock Grid.Column="2" Text="По:" VerticalAlignment="Center" Margin="12,0,6,0" />
+            <DatePicker Grid.Column="3" SelectedDate="{Binding DateTo}" />
+            <ComboBox
+                Grid.Column="4"
+                ItemsSource="{Binding ResultOptions}"
+                SelectedItem="{Binding SelectedResult}"
+                Width="110"
+                Margin="12,0,0,0" />
+            <TextBox
+                Grid.Column="5"
+                Text="{Binding SearchText}"
+                Watermark="Поиск: аккаунт, репозиторий, ошибка"
+                Margin="12,0,0,0" />
+            <Button Grid.Column="6" Content="Сбросить" Command="{Binding ClearFiltersCommand}" Margin="8,0,0,0" />
+        </Grid>
+
+        <!-- Низ: счётчики и сообщение об экспорте -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,12,0,0">
+            <TextBlock
+                Text="{Binding StatusMessage}"
+                IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <TextBlock Text="{Binding TotalCount, StringFormat='Всего записей: {0}'}" />
+                <TextBlock Text="{Binding ShownCount, StringFormat='Показано: {0}'}" FontWeight="SemiBold" />
+            </StackPanel>
+        </StackPanel>
+
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsBusy}" Margin="0,0,0,8" />
+
+        <!-- Таблица журнала. Каждая строка — запись LogEntry -->
+        <DataGrid
+            ItemsSource="{Binding Entries}"
+            AutoGenerateColumns="False"
+            IsReadOnly="True"
+            CanUserSortColumns="True"
+            CanUserResizeColumns="True"
+            GridLinesVisibility="Horizontal"
+            HorizontalGridLinesBrush="{DynamicResource TableLineBrush}">
+            <DataGrid.Columns>
+                <DataGridTextColumn
+                    x:DataType="journal:LogEntry"
+                    Header="Дата и время"
+                    Binding="{Binding LocalTime, StringFormat='dd.MM.yyyy HH:mm:ss', Mode=OneWay}"
+                    SortMemberPath="Timestamp"
+                    Width="150" />
+                <DataGridTextColumn
+                    x:DataType="journal:LogEntry"
+                    Header="Аккаунт"
+                    Binding="{Binding Account, Mode=OneWay}"
+                    Width="120" />
+                <DataGridTextColumn
+                    x:DataType="journal:LogEntry"
+                    Header="Репозиторий"
+                    Binding="{Binding Repository, Mode=OneWay}"
+                    Width="210" />
+                <DataGridTextColumn
+                    x:DataType="journal:LogEntry"
+                    Header="Действие"
+                    Binding="{Binding ActionText, Mode=OneWay}"
+                    SortMemberPath="Action"
+                    Width="140" />
+
+                <!-- Результат: зелёный бейдж «Успех» или красный «Ошибка» -->
+                <DataGridTemplateColumn Header="Результат" SortMemberPath="Result" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="journal:LogEntry">
+                            <Grid>
+                                <Border Classes="badge success" IsVisible="{Binding IsSuccess}">
+                                    <TextBlock Text="Успех" />
+                                </Border>
+                                <Border Classes="badge error" IsVisible="{Binding !IsSuccess}">
+                                    <TextBlock Text="Ошибка" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Текст ошибки может быть длинным, поэтому переносится на новые строки -->
+                <DataGridTemplateColumn Header="Ошибка" SortMemberPath="ErrorMessage" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="journal:LogEntry">
+                            <TextBlock Margin="12,6" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
