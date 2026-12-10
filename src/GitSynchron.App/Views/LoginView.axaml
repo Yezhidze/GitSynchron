@@ -27,12 +27,6 @@
             PasswordChar="●"
             Watermark="ghp_xxxxxxxxxxxxxxxxxxxx" />
 
-        <TextBlock
-            Text="Права токена: repo, delete_repo (для репозиториев организаций ещё read:org). Токен хранится только в памяти и на диск не записывается."
-            Opacity="0.7"
-            FontSize="12"
-            TextWrapping="Wrap" />
-
         <!-- IsDefault: кнопку можно нажать клавишей Enter -->
         <Button
             Content="Войти"
