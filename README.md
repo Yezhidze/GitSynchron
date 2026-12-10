@@ -26,10 +26,11 @@
 | 3. GitHub API | `GitHubService`: проверка токена, постраничная загрузка, удаление; русские сообщения об ошибках; регистрация в DI | ✅ |
 | 4. MVVM | `LoginViewModel`, `ReposViewModel`, `ConfirmViewModel`, `DeleteViewModel`, `MainViewModel` | ✅ |
 | 5. Окна Avalonia | Окна входа, списка, подтверждения и удаления | ⏳ следующий |
-| 6. Журнал | Подключение журнала коллеги (SQLite + Dapper), экспорт CSV | ⏳ |
+| 6. Журнал | `ILogRepository`, `LogEntry`, таблица `Log` в SQLite (Dapper), экспорт в CSV — готовы; запись из экранов удаления и окно журнала — следующий шаг | 🔶 частично |
 | 7. CI/CD | Сборка под Windows, Linux и macOS в GitHub Actions | ⏳ |
 | 8. DocFX и сдача | Документация, README, релиз `v1.0` | ⏳ |
 
+База журнала создаётся при запуске в папке данных пользователя (`%LocalAppData%\GitSynchron\gitsynchron.db`).
 Пока окон нет, приложение запускается и показывает заглушку «Экран ещё не создан». Логика экранов уже готова во view-моделях.
 
 ## Технологии
@@ -113,7 +114,7 @@ GitSynchron/
 │   └── articles/ (architecture, ci-cd, getting-started, git-flow)
 ├── src/
 │   ├── GitSynchron.Core/            # Модели, IGitHubService, GitHubService, ошибки
-│   ├── GitSynchron.Infrastructure/  # Persistence (SQLite + Dapper)
+│   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV
 │   └── GitSynchron.App/             # Avalonia UI, view-модели экранов, DI
 └── tests/
     └── GitSynchron.Tests/           # xUnit (пока без тестов)

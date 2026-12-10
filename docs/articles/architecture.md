@@ -10,8 +10,9 @@ GitSynchron построен по принципу чистой архитект
 Доменный слой, не зависящий от инфраструктуры и UI.
 
 - **Abstractions/** — интерфейсы сервисов и репозиториев
-  (`IGitHubService`, `ISyncItemRepository`).
-- **Models/** — доменные модели (`Repo`, `GitHubUser`, `SyncItem`).
+  (`IGitHubService`, `ILogRepository`).
+- **Models/** — доменные модели (`Repo`, `GitHubUser`) и `Models/Journal`:
+  запись журнала `LogEntry` с перечислениями `LogAction` и `LogResult`.
 - **Services/** — `GitHubService` (запросы к GitHub REST API) и
   `GitHubErrorTranslator` (понятные сообщения об ошибках).
 - **Exceptions/** — типизированные исключения домена (`GitHubApiException`,
@@ -21,8 +22,11 @@ GitSynchron построен по принципу чистой архитект
 
 Реализация инфраструктурных интересов: персистентность.
 
-- **Persistence/** — репозиторий `SyncItemRepository` на SQLite + Dapper,
-  регистрация которых выполнена через dependency injection.
+- **Persistence/** — `LogDatabase` (путь к базе в папке данных пользователя и
+  создание таблицы `Log` при первом запуске), `LogRepository` (запись, чтение и
+  экспорт журнала в CSV через Dapper) и `CsvWriter` (экранирование запятых и кавычек).
+- **ServiceCollectionExtensions** — метод `AddGitSynchronInfrastructure()`
+  регистрирует журнал в DI и сразу создаёт базу, если её нет.
 
 ### GitSynchron.App
 
@@ -42,8 +46,9 @@ GitSynchron построен по принципу чистой архитект
    постранично по 100), фильтрует и отмечает их.
 3. `ConfirmViewModel` показывает предупреждение, `DeleteViewModel` удаляет
    репозитории по одному (`DeleteRepositoryAsync`) и собирает отчёт.
-4. Репозиторий `ISyncItemRepository` (реализация в Infrastructure) сохраняет
-   историю операций в локальную SQLite-базу (журнал удалений).
+4. Журнал `ILogRepository` (реализация `LogRepository` в Infrastructure) хранит
+   историю операций в локальной SQLite-базе и умеет выгружать её в CSV.
+   Запись из экранов удаления будет подключена на следующем шаге.
 
 ## Зависимости
 

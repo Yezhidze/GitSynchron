@@ -25,7 +25,7 @@ GitSynchron/
 ├── ...
 ├── src/
 │   ├── GitSynchron.Core/            # Домен: Abstractions, Exceptions, Models, Services
-│   ├── GitSynchron.Infrastructure/  # Persistence (SQLite + Dapper)
+│   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV
 │   └── GitSynchron.App/             # Avalonia UI + MVVM + DI
 ├── tests/
 │   └── GitSynchron.Tests/           # xUnit-тесты
