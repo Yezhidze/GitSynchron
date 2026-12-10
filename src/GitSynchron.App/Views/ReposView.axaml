@@ -106,7 +106,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Fork: бейдж только у форков -->
-                <DataGridTemplateColumn Header="Fork" SortMemberPath="Repo.IsFork" Width="80">
+                <DataGridTemplateColumn SortMemberPath="Repo.IsFork" Width="80">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:RepoItemViewModel">
                             <Border Classes="badge fork" IsVisible="{Binding Repo.IsFork}">
@@ -117,7 +117,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Архив: бейдж только у архивных репозиториев -->
-                <DataGridTemplateColumn Header="Архив" SortMemberPath="Repo.IsArchived" Width="95">
+                <DataGridTemplateColumn SortMemberPath="Repo.IsArchived" Width="95">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:RepoItemViewModel">
                             <Border Classes="badge archived" IsVisible="{Binding Repo.IsArchived}">
