@@ -7,18 +7,26 @@ using GitSynchron.Core.Models.GitHub;
 
 namespace GitSynchron.App.ViewModels;
 
-/// <summary>Логика экрана со списком репозиториев: загрузка, поиск, выбор и счётчики.</summary>
+/// <summary>Логика экрана со списком репозиториев: загрузка, поиск, фильтры, выбор и счётчики.</summary>
 public partial class ReposViewModel : ViewModelBase
 {
     private readonly IGitHubService _gitHub;
     private readonly string _token;
 
-    // Все загруженные репозитории. На экране показываются только подходящие под поиск (ShownRepos).
+    // Все загруженные репозитории. На экране показываются только подходящие под поиск и фильтры (ShownRepos).
     private readonly List<RepoItemViewModel> _allRepos = new();
 
     /// <summary>Текст поиска по имени и описанию.</summary>
     [ObservableProperty]
     private string _searchText = string.Empty;
+
+    /// <summary>Фильтр «Только форки»: показывать только форки.</summary>
+    [ObservableProperty]
+    private bool _onlyForks;
+
+    /// <summary>Фильтр «Только приватные»: показывать только приватные репозитории.</summary>
+    [ObservableProperty]
+    private bool _onlyPrivate;
 
     /// <summary>Идёт загрузка списка.</summary>
     [ObservableProperty]
@@ -32,7 +40,7 @@ public partial class ReposViewModel : ViewModelBase
     [ObservableProperty]
     private int _totalCount;
 
-    /// <summary>Сколько репозиториев сейчас видно (после поиска).</summary>
+    /// <summary>Сколько репозиториев сейчас видно (после поиска и фильтров).</summary>
     [ObservableProperty]
     private int _shownCount;
 
@@ -61,7 +69,7 @@ public partial class ReposViewModel : ViewModelBase
     /// <summary>Логин вошедшего пользователя (для заголовка).</summary>
     public string UserLogin { get; }
 
-    /// <summary>Репозитории, которые видны на экране после поиска.</summary>
+    /// <summary>Репозитории, которые видны на экране после поиска и фильтров.</summary>
     public ObservableCollection<RepoItemViewModel> ShownRepos { get; } = new();
 
     /// <summary>Команда «Обновить»: загружает список репозиториев с GitHub.</summary>
@@ -149,8 +157,20 @@ public partial class ReposViewModel : ViewModelBase
         ApplyFilter();
     }
 
+    /// <summary>Вызывается CommunityToolkit, когда включают или выключают «Только форки».</summary>
+    partial void OnOnlyForksChanged(bool value)
+    {
+        ApplyFilter();
+    }
+
+    /// <summary>Вызывается CommunityToolkit, когда включают или выключают «Только приватные».</summary>
+    partial void OnOnlyPrivateChanged(bool value)
+    {
+        ApplyFilter();
+    }
+
     /// <summary>
-    /// Заново заполняет <see cref="ShownRepos"/> по тексту поиска.
+    /// Заново заполняет <see cref="ShownRepos"/> по тексту поиска и фильтрам (все условия вместе, через «И»).
     /// Со скрытых репозиториев галочка снимается, чтобы не удалить то, чего пользователь не видит.
     /// </summary>
     private void ApplyFilter()
@@ -160,7 +180,7 @@ public partial class ReposViewModel : ViewModelBase
         ShownRepos.Clear();
         foreach (RepoItemViewModel item in _allRepos)
         {
-            if (Matches(item.Repo, text))
+            if (Matches(item.Repo, text) && PassesFilters(item.Repo))
             {
                 ShownRepos.Add(item);
             }
@@ -172,6 +192,22 @@ public partial class ReposViewModel : ViewModelBase
 
         ShownCount = ShownRepos.Count;
         UpdateSelectedCount();
+    }
+
+    /// <summary>Подходит ли репозиторий под включённые фильтры «Только форки» и «Только приватные».</summary>
+    private bool PassesFilters(Repo repo)
+    {
+        if (OnlyForks && !repo.IsFork)
+        {
+            return false;
+        }
+
+        if (OnlyPrivate && !repo.IsPrivate)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     /// <summary>Подходит ли репозиторий под текст поиска (без учёта регистра).</summary>

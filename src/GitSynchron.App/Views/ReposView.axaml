@@ -18,11 +18,17 @@
         </Grid>
 
         <!-- Поиск и кнопки выбора -->
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,8">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
             <TextBox Text="{Binding SearchText}" Watermark="Поиск по названию и описанию" />
             <Button Grid.Column="1" Content="Выбрать все" Command="{Binding SelectAllCommand}" Margin="8,0,0,0" />
             <Button Grid.Column="2" Content="Снять выбор" Command="{Binding ClearSelectionCommand}" Margin="8,0,0,0" />
         </Grid>
+
+        <!-- Фильтры: работают вместе с поиском (все условия сразу) -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="16" Margin="0,0,0,8">
+            <CheckBox Content="Только форки" IsChecked="{Binding OnlyForks}" />
+            <CheckBox Content="Только приватные" IsChecked="{Binding OnlyPrivate}" />
+        </StackPanel>
 
         <!-- Низ: счётчики слева, «Удалить выбранные» справа -->
         <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
