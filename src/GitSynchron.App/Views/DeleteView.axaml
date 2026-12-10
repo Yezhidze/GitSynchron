@@ -39,6 +39,62 @@
             <Button Grid.Column="1" Content="Остановить" Command="{Binding StopCommand}" Classes="danger" VerticalAlignment="Top" />
         </Grid>
 
+        <!-- Пропал интернет: предупреждение и выбор «Отложить» или «Отменить» -->
+        <Border
+            DockPanel.Dock="Top"
+            IsVisible="{Binding IsConnectionLost}"
+            Background="{DynamicResource WarningBackgroundBrush}"
+            BorderBrush="{DynamicResource WarningBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="12"
+            Margin="0,0,0,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock
+                        Text="Нет подключения к интернету"
+                        Foreground="{DynamicResource WarningTextBrush}"
+                        FontWeight="SemiBold" />
+                    <TextBlock
+                        Text="{Binding PendingCount, StringFormat='Не удалено репозиториев: {0}. Можно отложить удаление до появления сети.'}"
+                        Foreground="{DynamicResource WarningTextBrush}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+                    <Button Content="Отложить" Command="{Binding DeferCommand}" Classes="accent" />
+                    <Button Content="Отменить" Command="{Binding CancelAfterConnectionLostCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Удаление отложено: ждём интернет и проверяем его сами -->
+        <Border
+            DockPanel.Dock="Top"
+            IsVisible="{Binding IsWaitingForConnection}"
+            Background="{DynamicResource ForkBackgroundBrush}"
+            BorderBrush="{DynamicResource ForkBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="12"
+            Margin="0,0,0,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock
+                        Text="Ожидание подключения…"
+                        Foreground="{DynamicResource ForkTextBrush}"
+                        FontWeight="SemiBold" />
+                    <TextBlock Foreground="{DynamicResource ForkTextBrush}" TextWrapping="Wrap">
+                        <Run Text="В очереди: " />
+                        <Run Text="{Binding PendingCount, Mode=OneWay}" />
+                        <Run Text=". Проверка каждые " />
+                        <Run Text="{Binding CheckIntervalSeconds, Mode=OneWay}" />
+                        <Run Text=" с, удаление продолжится само." />
+                    </TextBlock>
+                </StackPanel>
+                <Button Grid.Column="1" Content="Повторить сейчас" Command="{Binding RetryNowCommand}" Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
         <Button
             DockPanel.Dock="Bottom"
             Content="Назад к списку"
