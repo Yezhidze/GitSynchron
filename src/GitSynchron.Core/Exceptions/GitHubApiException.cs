@@ -24,6 +24,8 @@ public sealed class GitHubApiException : GitSynchronException
     /// <param name="innerException">Исходное исключение.</param>
     public GitHubApiException(string message, Exception innerException) : base(message, innerException)
     {
+        // Этот конструктор используется только для сбоев связи: нет сети или истёк таймаут.
+        IsNetworkError = true;
     }
 
     /// <summary>HTTP-код ответа GitHub; <c>null</c>, если ответа не было (нет сети).</summary>
@@ -31,4 +33,7 @@ public sealed class GitHubApiException : GitSynchronException
 
     /// <summary>Истина, если запрос отклонён из-за лимита запросов GitHub.</summary>
     public bool IsRateLimit { get; }
+
+    /// <summary>Истина, если до GitHub не удалось достучаться: нет интернета или истёк таймаут.</summary>
+    public bool IsNetworkError { get; }
 }
