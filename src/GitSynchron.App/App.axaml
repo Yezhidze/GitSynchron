@@ -5,5 +5,18 @@
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <!-- Красная кнопка для опасных действий (удаление, остановка) -->
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="#D13438" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#A4262C" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#8E1F24" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
     </Application.Styles>
 </Application>

@@ -28,8 +28,8 @@ public sealed class ViewLocator : IDataTemplate
 
         if (viewType is null)
         {
-            // Окна экранов появятся в блоке 5, а пока показываем понятную заглушку.
-            return new TextBlock { Text = "Экран ещё не создан: " + viewTypeName };
+            // Для неизвестной view-модели показываем понятную заглушку, а не падаем.
+            return new TextBlock { Text = "Нет представления для: " + viewModelType.Name };
         }
 
         return (Control)Activator.CreateInstance(viewType)!;
