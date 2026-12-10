@@ -36,7 +36,7 @@ GitSynchron построен по принципу чистой архитект
   (+ `RepoItemViewModel`), `ConfirmViewModel`, `DeleteViewModel` и
   `MainViewModel`, который переключает экраны.
 - **Models/** — `DeletionResult`, строка итогового отчёта об удалении.
-- **Views/** — окна и элементы (`MainWindow`).
+- **Views/** — главное окно (`MainWindow`) и экраны `LoginView`, `ReposView`, `ConfirmView`, `DeleteView`.
 - **ViewLocator.cs** — сопоставляет view-модель с представлением по соглашению.
 
 ## Поток данных
