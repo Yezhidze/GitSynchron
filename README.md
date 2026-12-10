@@ -14,6 +14,25 @@
 - Итоговый отчёт: сколько репозиториев удалено и какие операции завершились ошибкой.
 - Локальный журнал операций в SQLite с экспортом в CSV.
 
+## Состояние проекта
+
+Курсовой проект, сдача — 12 декабря 2026 года.
+
+| Блок | Что сделано | Статус |
+|---|---|---|
+| 0. Git flow и GitHub | Репозиторий, ветки `main`/`develop`, правило «в `develop` только через Pull Request» | ✅ |
+| 1. CPM | Все версии пакетов в `Directory.Packages.props`, добавлен DataGrid, убраны лишние пакеты | ✅ |
+| 2. Модели Core | `Repo`, `GitHubUser`, интерфейс `IGitHubService`, `GitHubApiException` | ✅ |
+| 3. GitHub API | `GitHubService`: проверка токена, постраничная загрузка, удаление; русские сообщения об ошибках; регистрация в DI | ✅ |
+| 4. MVVM | `LoginViewModel`, `ReposViewModel`, `ConfirmViewModel`, `DeleteViewModel`, `MainViewModel` | ✅ |
+| 5. Окна Avalonia | Окна входа, списка, подтверждения и удаления | ⏳ следующий |
+| 6. Журнал | Подключение журнала коллеги (SQLite + Dapper), экспорт CSV | ⏳ |
+| 7. CI/CD | Сборка под Windows, Linux и macOS в GitHub Actions | ⏳ |
+| 8. DocFX и сдача | Документация, README, релиз `v1.0` | ⏳ |
+
+Пока окон нет, приложение запускается и показывает заглушку «Экран ещё не создан». Логика экранов уже готова во view-моделях.
+Подробный отчёт о проделанной работе — в [docs/articles/report.md](docs/articles/report.md).
+
 ## Технологии
 
 - **C# / .NET 10**
@@ -51,6 +70,8 @@ dotnet build GitSynchron.sln -c Release
 dotnet run --project src/GitSynchron.App
 dotnet test GitSynchron.sln
 ```
+
+> Автоматические тесты временно не хранятся в репозитории: проект `tests/GitSynchron.Tests` пока пустой, и `dotnet test` завершается без ошибок. Тесты будут добавлены позже.
 
 ## Документация (DocFX)
 
@@ -90,13 +111,13 @@ GitSynchron/
 │   ├── docfx.json
 │   ├── index.md
 │   ├── toc.yml
-│   └── articles/ (architecture, ci-cd, getting-started, git-flow)
+│   └── articles/ (architecture, ci-cd, getting-started, git-flow, report)
 ├── src/
-│   ├── GitSynchron.Core/            # Abstractions, Exceptions, Models, Services
+│   ├── GitSynchron.Core/            # Модели, IGitHubService, GitHubService, ошибки
 │   ├── GitSynchron.Infrastructure/  # Persistence (SQLite + Dapper)
-│   └── GitSynchron.App/             # Avalonia UI + MVVM + DI
+│   └── GitSynchron.App/             # Avalonia UI, view-модели экранов, DI
 └── tests/
-    └── GitSynchron.Tests/           # xUnit
+    └── GitSynchron.Tests/           # xUnit (пока без тестов)
 ```
 
 Подробнее — в `docs/index.md`.

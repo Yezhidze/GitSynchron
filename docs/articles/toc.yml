@@ -6,3 +6,5 @@
   href: ci-cd.md
 - name: Git flow
   href: git-flow.md
+- name: Отчёт о работе
+  href: report.md
