@@ -1,6 +1,8 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Версии из этого файла действуют и на пакеты, которые подтягиваются косвенно (через другие пакеты). -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
     <!-- Avalonia UI -->
@@ -9,6 +11,8 @@
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="11.3.8" />
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="11.3.8" />
     <PackageVersion Include="Avalonia.Controls.DataGrid" Version="11.3.8" />
+    <!-- Косвенная зависимость Avalonia под Linux: 0.21.2 содержит уязвимость GHSA-xrw6-gwf8-vvr9, исправлена в 0.21.3. -->
+    <PackageVersion Include="Tmds.DBus.Protocol" Version="0.21.3" />
 
     <!-- MVVM -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
