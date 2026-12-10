@@ -29,7 +29,8 @@
             <TextBox
                 Grid.Column="5"
                 Text="{Binding SearchText}"
-                Watermark="Поиск: аккаунт, репозиторий, ошибка"
+                Watermark="Поиск"
+                ToolTip.Tip="Поиск по аккаунту, репозиторию и тексту ошибки"
                 Margin="12,0,0,0" />
             <Button Grid.Column="6" Content="Сбросить" Command="{Binding ClearFiltersCommand}" Margin="8,0,0,0" />
         </Grid>
@@ -63,12 +64,12 @@
                     Header="Дата и время"
                     Binding="{Binding LocalTime, StringFormat='dd.MM.yyyy HH:mm:ss', Mode=OneWay}"
                     SortMemberPath="Timestamp"
-                    Width="150" />
+                    Width="170" />
                 <DataGridTextColumn
                     x:DataType="journal:LogEntry"
                     Header="Аккаунт"
                     Binding="{Binding Account, Mode=OneWay}"
-                    Width="120" />
+                    Width="115" />
                 <DataGridTextColumn
                     x:DataType="journal:LogEntry"
                     Header="Репозиторий"
@@ -79,10 +80,10 @@
                     Header="Действие"
                     Binding="{Binding ActionText, Mode=OneWay}"
                     SortMemberPath="Action"
-                    Width="140" />
+                    Width="155" />
 
                 <!-- Результат: зелёный бейдж «Успех» или красный «Ошибка» -->
-                <DataGridTemplateColumn Header="Результат" SortMemberPath="Result" Width="100">
+                <DataGridTemplateColumn Header="Результат" SortMemberPath="Result" Width="115">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="journal:LogEntry">
                             <Grid>
