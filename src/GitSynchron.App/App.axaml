@@ -19,7 +19,6 @@
                     <SolidColorBrush x:Key="SubtleBorderBrush">#C8C8C8</SolidColorBrush>
                     <SolidColorBrush x:Key="TableLineBrush">#E0E0E0</SolidColorBrush>
                     <SolidColorBrush x:Key="TableHeaderTextBrush">#616161</SolidColorBrush>
-                    <SolidColorBrush x:Key="ReadOnlyCheckBorderBrush">#8A8A8A</SolidColorBrush>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="ErrorTextBrush">#FF99A4</SolidColorBrush>
@@ -32,7 +31,6 @@
                     <SolidColorBrush x:Key="SubtleBorderBrush">#5A5A5A</SolidColorBrush>
                     <SolidColorBrush x:Key="TableLineBrush">#4A4A4A</SolidColorBrush>
                     <SolidColorBrush x:Key="TableHeaderTextBrush">#C8C8C8</SolidColorBrush>
-                    <SolidColorBrush x:Key="ReadOnlyCheckBorderBrush">#A0A0A0</SolidColorBrush>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
@@ -59,10 +57,24 @@
         <Style Selector="DataGridColumnHeader">
             <Setter Property="Foreground" Value="{DynamicResource TableHeaderTextBrush}" />
         </Style>
-        <!-- Флажки «приватный / форк / архив» только для чтения, поэтому выглядят
-             выключенными; делаем их рамку заметнее -->
-        <Style Selector="DataGridCell CheckBox:disabled /template/ Border#NormalRectangle">
-            <Setter Property="BorderBrush" Value="{DynamicResource ReadOnlyCheckBorderBrush}" />
+        <!-- Бейджи «private / public / archived / fork»: овальная плашка с тонкой белой рамкой.
+             Цвета одинаковые в светлой и тёмной теме, текст внутри белый -->
+        <Style Selector="Border.badge">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="BorderBrush" Value="White" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="7,0,7,1" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
+        <Style Selector="Border.badge TextBlock">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.badge.private"><Setter Property="Background" Value="#5F6B76" /></Style>
+        <Style Selector="Border.badge.public"><Setter Property="Background" Value="#1F4E79" /></Style>
+        <Style Selector="Border.badge.archived"><Setter Property="Background" Value="#B35C1E" /></Style>
+        <Style Selector="Border.badge.fork"><Setter Property="Background" Value="#2E7D4F" /></Style>
     </Application.Styles>
 </Application>

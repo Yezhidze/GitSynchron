@@ -61,7 +61,10 @@
                 <DataTemplate x:DataType="gh:Repo">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="{Binding FullName}" />
-                        <TextBlock Grid.Column="1" Text="форк" IsVisible="{Binding IsFork}" Foreground="{DynamicResource ForkTextBrush}" />
+                        <!-- Бейдж fork — такой же, как в списке репозиториев -->
+                        <Border Grid.Column="1" Classes="badge fork" IsVisible="{Binding IsFork}">
+                            <TextBlock Text="fork" />
+                        </Border>
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

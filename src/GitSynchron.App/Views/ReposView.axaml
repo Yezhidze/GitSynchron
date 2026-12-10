@@ -88,24 +88,45 @@
                     Binding="{Binding Repo.Owner, Mode=OneWay}"
                     IsReadOnly="True"
                     Width="105" />
-                <DataGridCheckBoxColumn
-                    x:DataType="vm:RepoItemViewModel"
-                    Header="Приватный"
-                    Binding="{Binding Repo.IsPrivate, Mode=OneWay}"
-                    IsReadOnly="True"
-                    Width="115" />
-                <DataGridCheckBoxColumn
-                    x:DataType="vm:RepoItemViewModel"
-                    Header="Форк"
-                    Binding="{Binding Repo.IsFork, Mode=OneWay}"
-                    IsReadOnly="True"
-                    Width="80" />
-                <DataGridCheckBoxColumn
-                    x:DataType="vm:RepoItemViewModel"
-                    Header="Архив"
-                    Binding="{Binding Repo.IsArchived, Mode=OneWay}"
-                    IsReadOnly="True"
-                    Width="80" />
+                <!-- Колонка без названия: бейдж private (серый) или public (тёмно-синий).
+                     Сортируется по признаку IsPrivate -->
+                <DataGridTemplateColumn SortMemberPath="Repo.IsPrivate" Width="100">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="vm:RepoItemViewModel">
+                            <Grid>
+                                <Border Classes="badge private" IsVisible="{Binding Repo.IsPrivate}">
+                                    <TextBlock Text="private" />
+                                </Border>
+                                <Border Classes="badge public" IsVisible="{Binding !Repo.IsPrivate}">
+                                    <TextBlock Text="public" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Fork: бейдж только у форков -->
+                <DataGridTemplateColumn Header="Fork" SortMemberPath="Repo.IsFork" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="vm:RepoItemViewModel">
+                            <Border Classes="badge fork" IsVisible="{Binding Repo.IsFork}">
+                                <TextBlock Text="fork" />
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Архив: бейдж только у архивных репозиториев -->
+                <DataGridTemplateColumn Header="Архив" SortMemberPath="Repo.IsArchived" Width="95">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="vm:RepoItemViewModel">
+                            <Border Classes="badge archived" IsVisible="{Binding Repo.IsArchived}">
+                                <TextBlock Text="archived" />
+                            </Border>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
                 <DataGridTextColumn
                     x:DataType="vm:RepoItemViewModel"
                     Header="Обновлён"
