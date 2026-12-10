@@ -13,15 +13,24 @@ using Microsoft.Extensions.Hosting;
 
 namespace GitSynchron.App;
 
+/// <summary>
+/// Приложение Avalonia. При запуске собирает DI-контейнер (все сервисы и view-модели),
+/// подключает <see cref="ViewLocator"/> и открывает главное окно.
+/// </summary>
 public partial class App : Application
 {
     private static IHost? _host;
 
+    /// <summary>Загружает разметку приложения из <c>App.axaml</c> (стили, тема, ресурсы).</summary>
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
     }
 
+    /// <summary>
+    /// Вызывается, когда Avalonia готова: создаёт DI-контейнер, главное окно с <see cref="MainViewModel"/>
+    /// и закрывает контейнер при выходе из программы.
+    /// </summary>
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -40,6 +49,7 @@ public partial class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
+    /// <summary>Регистрирует сервисы: экраны, окно выбора файла, GitHub (Core) и журнал (Infrastructure).</summary>
     private static IHost CreateHost() =>
         Host.CreateDefaultBuilder()
             .ConfigureServices(services =>

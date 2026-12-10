@@ -5,9 +5,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <!-- Общие предупреждения, отключаемые для всех проектов -->
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- XML-комментарии собираются в файл .xml: из него DocFX строит справочник API -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <!-- В тестах XML-комментарии к каждому методу не требуются (имя теста само объясняет проверку) -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
