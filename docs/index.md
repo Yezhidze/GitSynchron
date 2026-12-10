@@ -28,7 +28,7 @@ GitSynchron/
 │   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV
 │   └── GitSynchron.App/             # Avalonia UI + MVVM + DI
 ├── tests/
-│   └── GitSynchron.Tests/           # xUnit-тесты
+│   └── GitSynchron.Tests/           # xUnit-тесты: Services, ViewModels, Journal, Fakes
 └── docs/                            # DocFX документация
 ```
 
@@ -36,5 +36,7 @@ GitSynchron/
 
 - [Начало работы](articles/getting-started.md)
 - [Архитектура](articles/architecture.md)
+- [GitHub API и интерфейс](articles/github-and-ui.md)
+- [База данных и журнал](articles/journal.md)
 - [CI/CD](articles/ci-cd.md)
 - [Git flow](articles/git-flow.md)

@@ -7,6 +7,10 @@
       href: articles/getting-started.md
     - name: Архитектура
       href: articles/architecture.md
+    - name: GitHub API и интерфейс
+      href: articles/github-and-ui.md
+    - name: База данных и журнал
+      href: articles/journal.md
     - name: CI/CD
       href: articles/ci-cd.md
     - name: Git flow
