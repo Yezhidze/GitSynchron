@@ -46,9 +46,8 @@ public partial class App : Application
                 services.AddSingleton<MainViewModel>();
                 services.AddSingleton<ViewLocator>();
 
-                var connectionString = "Data Source=gitsynchron.db";
                 services.AddGitSynchronCore();
-                services.AddGitSynchronInfrastructure(connectionString);
+                services.AddGitSynchronInfrastructure();
             })
             .Build();
 }
