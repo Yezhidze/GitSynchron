@@ -8,31 +8,6 @@
     Height="600"
     x:DataType="vm:MainViewModel">
 
-    <DockPanel Margin="16">
-        <StackPanel DockPanel.Dock="Top" Spacing="8" Orientation="Horizontal" Margin="0,0,0,12">
-            <TextBox
-                Text="{Binding Owner}"
-                Watermark="Владелец (пользователь или организация)"
-                Width="300"
-                VerticalAlignment="Center" />
-            <Button
-                Content="Загрузить"
-                Command="{Binding LoadCommand}"
-                IsEnabled="{Binding !IsBusy}"
-                VerticalAlignment="Center" />
-        </StackPanel>
-
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Opacity="0.7" Margin="0,8,0,0" />
-
-        <ListBox ItemsSource="{Binding Repositories}" IsVisible="{Binding !IsBusy}">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Spacing="4" Margin="4">
-                        <TextBlock Text="{Binding FullName}" FontWeight="Bold" />
-                        <TextBlock Text="{Binding Description}" Opacity="0.7" TextWrapping="Wrap" />
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
-    </DockPanel>
+    <!-- Текущий экран. Представление для него подбирает ViewLocator (окна экранов — блок 5). -->
+    <ContentControl Margin="16" Content="{Binding CurrentViewModel}" />
 </Window>
