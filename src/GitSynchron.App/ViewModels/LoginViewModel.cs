@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GitSynchron.Core.Abstractions.GitHub;
 using GitSynchron.Core.Exceptions;
 using GitSynchron.Core.Models.GitHub;
+using GitSynchron.Core.Services;
 
 namespace GitSynchron.App.ViewModels;
 
@@ -10,6 +11,7 @@ namespace GitSynchron.App.ViewModels;
 public partial class LoginViewModel : ViewModelBase
 {
     private readonly IGitHubService _gitHub;
+    private readonly JournalService _journal;
 
     /// <summary>Персональный токен GitHub, который ввёл пользователь.</summary>
     [ObservableProperty]
@@ -27,9 +29,11 @@ public partial class LoginViewModel : ViewModelBase
 
     /// <summary>Создаёт view-модель входа.</summary>
     /// <param name="gitHub">Сервис GitHub для проверки токена.</param>
-    public LoginViewModel(IGitHubService gitHub)
+    /// <param name="journal">Журнал: сюда записывается результат входа.</param>
+    public LoginViewModel(IGitHubService gitHub, JournalService journal)
     {
         _gitHub = gitHub;
+        _journal = journal;
     }
 
     /// <summary>Возникает после успешного входа: передаёт токен и пользователя.</summary>
@@ -46,11 +50,13 @@ public partial class LoginViewModel : ViewModelBase
         {
             string token = Token.Trim();
             GitHubUser user = await _gitHub.GetCurrentUserAsync(token);
+            await _journal.LogLoginAsync(user.Login, null);
             LoggedIn?.Invoke(token, user);
         }
         catch (GitHubApiException ex)
         {
             ErrorMessage = ex.Message;
+            await _journal.LogLoginAsync(null, ex.Message);
         }
         finally
         {

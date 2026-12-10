@@ -1,16 +1,22 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using GitSynchron.App.Services;
 using GitSynchron.Core.Abstractions.GitHub;
+using GitSynchron.Core.Abstractions.Journal;
 using GitSynchron.Core.Models.GitHub;
+using GitSynchron.Core.Services;
 
 namespace GitSynchron.App.ViewModels;
 
 /// <summary>
 /// Главная view-модель окна. Хранит текущий экран (<see cref="CurrentViewModel"/>)
-/// и переключает экраны: вход → список → подтверждение → удаление.
+/// и переключает экраны: вход → список → подтверждение → удаление; из списка можно открыть журнал.
 /// </summary>
 public partial class MainViewModel : ViewModelBase
 {
     private readonly IGitHubService _gitHub;
+    private readonly JournalService _journal;
+    private readonly ILogRepository _log;
+    private readonly IFileDialogService _files;
 
     // Токен и пользователь после входа. Токен хранится только в памяти, на диск не пишется.
     private string _token = string.Empty;
@@ -25,9 +31,15 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>Создаёт главную view-модель и открывает экран входа.</summary>
     /// <param name="gitHub">Сервис GitHub (передаётся DI-контейнером).</param>
-    public MainViewModel(IGitHubService gitHub)
+    /// <param name="journal">Запись в журнал (вход, список, удаление).</param>
+    /// <param name="log">Хранилище журнала для окна журнала.</param>
+    /// <param name="files">Окно «Сохранить как…».</param>
+    public MainViewModel(IGitHubService gitHub, JournalService journal, ILogRepository log, IFileDialogService files)
     {
         _gitHub = gitHub;
+        _journal = journal;
+        _log = log;
+        _files = files;
         ShowLogin();
     }
 
@@ -38,7 +50,7 @@ public partial class MainViewModel : ViewModelBase
         _user = null;
         _reposViewModel = null;
 
-        var login = new LoginViewModel(_gitHub);
+        var login = new LoginViewModel(_gitHub, _journal);
         login.LoggedIn += OnLoggedIn;
         CurrentViewModel = login;
     }
@@ -60,9 +72,10 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        var repos = new ReposViewModel(_gitHub, _token, _user);
+        var repos = new ReposViewModel(_gitHub, _journal, _token, _user);
         repos.DeleteRequested += ShowConfirm;
         repos.LogoutRequested += ShowLogin;
+        repos.JournalRequested += ShowJournal;
 
         _reposViewModel = repos;
         CurrentViewModel = repos;
@@ -84,10 +97,19 @@ public partial class MainViewModel : ViewModelBase
         CurrentViewModel = _reposViewModel;
     }
 
+    /// <summary>Показывает окно журнала. «Назад» возвращает к списку с теми же галочками.</summary>
+    private void ShowJournal()
+    {
+        var journal = new JournalViewModel(_log, _files);
+        journal.BackRequested += BackToRepos;
+        CurrentViewModel = journal;
+        journal.LoadCommand.Execute(null);
+    }
+
     /// <summary>Показывает экран удаления и сразу запускает удаление.</summary>
     private void ShowDelete(IReadOnlyList<Repo> repos)
     {
-        var delete = new DeleteViewModel(_gitHub, _token, repos);
+        var delete = new DeleteViewModel(_gitHub, _journal, _files, _token, _user?.Login ?? string.Empty, repos);
         delete.BackRequested += ShowRepos;
         CurrentViewModel = delete;
         delete.StartCommand.Execute(null);

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Controls.Templates;
+using GitSynchron.App.Services;
 using GitSynchron.App.ViewModels;
 using GitSynchron.App.Views;
 using GitSynchron.Core;
@@ -45,6 +46,7 @@ public partial class App : Application
             {
                 services.AddSingleton<MainViewModel>();
                 services.AddSingleton<ViewLocator>();
+                services.AddSingleton<IFileDialogService, FileDialogService>();
 
                 services.AddGitSynchronCore();
                 services.AddGitSynchronInfrastructure();

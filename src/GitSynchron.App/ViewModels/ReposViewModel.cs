@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using GitSynchron.Core.Abstractions.GitHub;
 using GitSynchron.Core.Exceptions;
 using GitSynchron.Core.Models.GitHub;
+using GitSynchron.Core.Services;
 
 namespace GitSynchron.App.ViewModels;
 
@@ -11,6 +12,7 @@ namespace GitSynchron.App.ViewModels;
 public partial class ReposViewModel : ViewModelBase
 {
     private readonly IGitHubService _gitHub;
+    private readonly JournalService _journal;
     private readonly string _token;
 
     // Все загруженные репозитории. На экране показываются только подходящие под поиск и фильтры (ShownRepos).
@@ -51,11 +53,13 @@ public partial class ReposViewModel : ViewModelBase
 
     /// <summary>Создаёт view-модель списка.</summary>
     /// <param name="gitHub">Сервис GitHub.</param>
+    /// <param name="journal">Журнал: сюда записывается загрузка списка.</param>
     /// <param name="token">Токен, с которым пользователь вошёл.</param>
     /// <param name="user">Вошедший пользователь.</param>
-    public ReposViewModel(IGitHubService gitHub, string token, GitHubUser user)
+    public ReposViewModel(IGitHubService gitHub, JournalService journal, string token, GitHubUser user)
     {
         _gitHub = gitHub;
+        _journal = journal;
         _token = token;
         UserLogin = user.Login;
     }
@@ -65,6 +69,9 @@ public partial class ReposViewModel : ViewModelBase
 
     /// <summary>Пользователь нажал «Выйти».</summary>
     public event Action? LogoutRequested;
+
+    /// <summary>Пользователь нажал «Журнал».</summary>
+    public event Action? JournalRequested;
 
     /// <summary>Логин вошедшего пользователя (для заголовка).</summary>
     public string UserLogin { get; }
@@ -91,10 +98,12 @@ public partial class ReposViewModel : ViewModelBase
 
             TotalCount = _allRepos.Count;
             ApplyFilter();
+            await _journal.LogLoadReposAsync(UserLogin, null);
         }
         catch (GitHubApiException ex)
         {
             ErrorMessage = ex.Message;
+            await _journal.LogLoadReposAsync(UserLogin, ex.Message);
         }
         finally
         {
@@ -142,6 +151,13 @@ public partial class ReposViewModel : ViewModelBase
     private bool CanDeleteSelected()
     {
         return SelectedCount > 0;
+    }
+
+    /// <summary>Команда «Журнал»: открывает окно журнала операций.</summary>
+    [RelayCommand]
+    private void OpenJournal()
+    {
+        JournalRequested?.Invoke();
     }
 
     /// <summary>Команда «Выйти».</summary>

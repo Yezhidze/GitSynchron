@@ -1,10 +1,14 @@
 using System.Collections.ObjectModel;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GitSynchron.App.Models;
+using GitSynchron.App.Services;
 using GitSynchron.Core.Abstractions.GitHub;
 using GitSynchron.Core.Exceptions;
 using GitSynchron.Core.Models.GitHub;
+using GitSynchron.Core.Models.Journal;
+using GitSynchron.Core.Services;
 
 namespace GitSynchron.App.ViewModels;
 
@@ -17,7 +21,10 @@ namespace GitSynchron.App.ViewModels;
 public partial class DeleteViewModel : ViewModelBase
 {
     private readonly IGitHubService _gitHub;
+    private readonly JournalService _journal;
+    private readonly IFileDialogService _files;
     private readonly string _token;
+    private readonly string _account;
     private readonly IReadOnlyList<Repo> _repos;
 
     // Как часто проверять, вернулся ли интернет, пока удаление отложено.
@@ -53,6 +60,7 @@ public partial class DeleteViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(StopCommand))]
     [NotifyCanExecuteChangedFor(nameof(BackCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveReportCommand))]
     private bool _isRunning;
 
     /// <summary>Удаление закончено (полностью или остановлено).</summary>
@@ -83,20 +91,36 @@ public partial class DeleteViewModel : ViewModelBase
     [ObservableProperty]
     private int _pendingCount;
 
+    /// <summary>Сообщение после «Сохранить отчёт»: куда сохранено или что пошло не так.</summary>
+    [ObservableProperty]
+    private string? _reportStatus;
+
     /// <summary>Итоговая строка отчёта.</summary>
     [ObservableProperty]
     private string _summary = string.Empty;
 
     /// <summary>Создаёт view-модель удаления.</summary>
     /// <param name="gitHub">Сервис GitHub.</param>
+    /// <param name="journal">Журнал: каждое удаление записывается с номером операции.</param>
+    /// <param name="files">Окно «Сохранить как…» для кнопки «Сохранить отчёт».</param>
     /// <param name="token">Токен пользователя.</param>
+    /// <param name="account">Логин пользователя (попадёт в журнал).</param>
     /// <param name="repos">Репозитории для удаления.</param>
     /// <param name="checkInterval">Как часто проверять интернет при отложенном удалении (по умолчанию 10 секунд).</param>
     public DeleteViewModel(
-        IGitHubService gitHub, string token, IReadOnlyList<Repo> repos, TimeSpan? checkInterval = null)
+        IGitHubService gitHub,
+        JournalService journal,
+        IFileDialogService files,
+        string token,
+        string account,
+        IReadOnlyList<Repo> repos,
+        TimeSpan? checkInterval = null)
     {
         _gitHub = gitHub;
+        _journal = journal;
+        _files = files;
         _token = token;
+        _account = account;
         _repos = repos;
         _checkInterval = checkInterval ?? DefaultCheckInterval;
         TotalCount = repos.Count;
@@ -105,6 +129,12 @@ public partial class DeleteViewModel : ViewModelBase
 
     /// <summary>Пользователь нажал «Назад к списку» после окончания.</summary>
     public event Action? BackRequested;
+
+    /// <summary>
+    /// Номер этой операции удаления. Он записывается в журнал вместе с каждым репозиторием,
+    /// и по нему потом собирается отчёт об операции.
+    /// </summary>
+    public Guid OperationId { get; } = Guid.NewGuid();
 
     /// <summary>Сколько репозиториев нужно удалить.</summary>
     public int TotalCount { get; }
@@ -162,6 +192,7 @@ public partial class DeleteViewModel : ViewModelBase
             {
                 await _gitHub.DeleteRepositoryAsync(_token, repo.Owner, repo.Name, ct);
                 AddResult(repo, DeletionStatus.Deleted, null);
+                await _journal.LogDeleteAsync(_account, repo.FullName, OperationId, null);
                 return;
             }
             catch (OperationCanceledException)
@@ -185,6 +216,7 @@ public partial class DeleteViewModel : ViewModelBase
             catch (GitHubApiException ex)
             {
                 AddResult(repo, DeletionStatus.Failed, ex.Message);
+                await _journal.LogDeleteAsync(_account, repo.FullName, OperationId, ex.Message);
                 return;
             }
         }
@@ -312,6 +344,35 @@ public partial class DeleteViewModel : ViewModelBase
     private bool CanStop()
     {
         return IsRunning;
+    }
+
+    /// <summary>
+    /// Команда «Сохранить отчёт»: собирает отчёт об этой операции из журнала
+    /// (сколько удалено, сколько с ошибкой и какие) и сохраняет его в текстовый файл.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanGoBack))]
+    private async Task SaveReportAsync()
+    {
+        string fileName = $"GitSynchron_отчёт_{DateTime.Now:yyyy-MM-dd_HH-mm}.txt";
+        string? path = await _files.PickSaveFileAsync("Сохранить отчёт", fileName, "Текстовый файл", "*.txt");
+        if (path == null)
+        {
+            return;
+        }
+
+        try
+        {
+            OperationSummary summary = await _journal.GetOperationSummaryAsync(OperationId);
+            string text = summary.ToReportText(SkippedCount);
+
+            // Кодировка UTF-8 с BOM, чтобы Блокнот и Excel правильно показали русский текст.
+            await File.WriteAllTextAsync(path, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            ReportStatus = $"Отчёт сохранён: {path}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ReportStatus = "Не удалось сохранить отчёт: " + ex.Message;
+        }
     }
 
     /// <summary>Команда «Назад к списку».</summary>
