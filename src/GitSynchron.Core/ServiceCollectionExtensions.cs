@@ -9,24 +9,11 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>Регистрирует сервисы GitSynchron.Core.</summary>
     /// <param name="services">Коллекция сервисов.</param>
-    /// <param name="gitHubToken">Необязательный персональный токен GitHub API.</param>
-    public static IServiceCollection AddGitSynchronCore(
-        this IServiceCollection services,
-        string? gitHubToken = null)
+    /// <returns>Та же коллекция сервисов, чтобы можно было вызывать методы цепочкой.</returns>
+    public static IServiceCollection AddGitSynchronCore(this IServiceCollection services)
     {
-        services.AddHttpClient<IGitHubApiClient, GitHubApiClient>(client =>
-        {
-            client.BaseAddress = new Uri("https://api.github.com/", UriKind.Absolute);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("GitSynchron/1.0");
-
-            if (!string.IsNullOrWhiteSpace(gitHubToken))
-            {
-                client.DefaultRequestHeaders.Authorization =
-                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", gitHubToken);
-            }
-        });
-
-        // Новый сервис GitHub: токен передаётся в каждый запрос, поэтому здесь его нет.
+        // AddHttpClient сам создаёт и правильно переиспользует HttpClient для GitHubService.
+        // Токен передаётся в каждый запрос, поэтому здесь его нет.
         services.AddHttpClient<IGitHubService, GitHubService>(client =>
         {
             client.Timeout = TimeSpan.FromSeconds(30);

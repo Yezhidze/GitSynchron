@@ -41,15 +41,13 @@ public partial class App : Application
 
     private static IHost CreateHost() =>
         Host.CreateDefaultBuilder()
-            .ConfigureServices((context, services) =>
+            .ConfigureServices(services =>
             {
                 services.AddSingleton<MainViewModel>();
                 services.AddSingleton<ViewLocator>();
 
                 var connectionString = "Data Source=gitsynchron.db";
-                var token = context.Configuration["GitHub:Token"];
-
-                services.AddGitSynchronCore(token);
+                services.AddGitSynchronCore();
                 services.AddGitSynchronInfrastructure(connectionString);
             })
             .Build();
