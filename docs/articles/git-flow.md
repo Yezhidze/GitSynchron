@@ -33,3 +33,11 @@ git branch -d feature/my-feature
 
 - Сообщения коммитов — [Conventional Commits](https://www.conventionalcommits.org/ru/v1.0.0/).
 - Версии — [SemVer](https://semver.org/lang/ru/).
+
+## Работа через Pull Request
+
+- Каждый разработчик работает в своей ветке `feature/<имя>`, которую создаёт из `develop`.
+- В `develop` изменения попадают **только через Pull Request**: напрямую в `develop` не коммитим и не пушим.
+- Перед Pull Request запускаем `dotnet build` и `dotnet test`.
+- Pull Request проверяет второй участник команды, и только после этого ветка вливается в `develop`.
+- В `main` вливается только релиз (ветка `release/*` или `develop` при выпуске версии), после чего ставится тег, например `v1.0`.

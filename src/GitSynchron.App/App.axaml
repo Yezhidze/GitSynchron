@@ -1,8 +1,84 @@
 <Application
     x:Class="GitSynchron.App.App"
     xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedThemeVariant="Dark">
+    <!-- Цвета предупреждений и ошибок для светлой и тёмной темы.
+         Берём их в разметке через {DynamicResource ...} -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="ErrorTextBrush">#D13438</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarningBackgroundBrush">#FDE7E9</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarningBorderBrush">#D13438</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarningTextBrush">#A4262C</SolidColorBrush>
+                    <SolidColorBrush x:Key="ForkBackgroundBrush">#FFF4CE</SolidColorBrush>
+                    <SolidColorBrush x:Key="ForkBorderBrush">#C19C00</SolidColorBrush>
+                    <SolidColorBrush x:Key="ForkTextBrush">#6B5200</SolidColorBrush>
+                    <SolidColorBrush x:Key="SubtleBorderBrush">#C8C8C8</SolidColorBrush>
+                    <SolidColorBrush x:Key="TableLineBrush">#E0E0E0</SolidColorBrush>
+                    <SolidColorBrush x:Key="TableHeaderTextBrush">#616161</SolidColorBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="ErrorTextBrush">#FF99A4</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarningBackgroundBrush">#442726</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarningBorderBrush">#E74856</SolidColorBrush>
+                    <SolidColorBrush x:Key="WarningTextBrush">#FF99A4</SolidColorBrush>
+                    <SolidColorBrush x:Key="ForkBackgroundBrush">#433519</SolidColorBrush>
+                    <SolidColorBrush x:Key="ForkBorderBrush">#D2A106</SolidColorBrush>
+                    <SolidColorBrush x:Key="ForkTextBrush">#FCE100</SolidColorBrush>
+                    <SolidColorBrush x:Key="SubtleBorderBrush">#5A5A5A</SolidColorBrush>
+                    <SolidColorBrush x:Key="TableLineBrush">#4A4A4A</SolidColorBrush>
+                    <SolidColorBrush x:Key="TableHeaderTextBrush">#C8C8C8</SolidColorBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <!-- Красная кнопка для опасных действий (удаление, остановка) -->
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="#D13438" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#A4262C" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#8E1F24" />
+            <Setter Property="TextElement.Foreground" Value="White" />
+        </Style>
+
+        <!-- Заголовки столбцов таблицы: в тёмной теме стандартный серый слишком тусклый -->
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Foreground" Value="{DynamicResource TableHeaderTextBrush}" />
+        </Style>
+        <!-- Бейджи «private / public / archived / fork»: овальная плашка с тонкой белой рамкой.
+             Цвета одинаковые в светлой и тёмной теме, текст внутри белый -->
+        <Style Selector="Border.badge">
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="BorderBrush" Value="White" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="7,0,7,1" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.badge TextBlock">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.badge.private"><Setter Property="Background" Value="#5F6B76" /></Style>
+        <Style Selector="Border.badge.public"><Setter Property="Background" Value="#1F4E79" /></Style>
+        <Style Selector="Border.badge.archived"><Setter Property="Background" Value="#B35C1E" /></Style>
+        <Style Selector="Border.badge.fork"><Setter Property="Background" Value="#2E7D4F" /></Style>
+        <!-- Бейджи результата в журнале: «Успех» зелёный, «Ошибка» красный, «Пропущен» серый -->
+        <Style Selector="Border.badge.success"><Setter Property="Background" Value="#2E7D4F" /></Style>
+        <Style Selector="Border.badge.error"><Setter Property="Background" Value="#B3261E" /></Style>
+        <Style Selector="Border.badge.skipped"><Setter Property="Background" Value="#5F6B76" /></Style>
     </Application.Styles>
 </Application>

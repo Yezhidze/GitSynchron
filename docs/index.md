@@ -1,7 +1,9 @@
 # GitSynchron
 
-GitSynchron — десктопное приложение на **C# / Avalonia UI** для синхронизации
-репозиториев через **GitHub API**.
+GitSynchron — кроссплатформенное десктопное приложение на **C# / Avalonia UI** для
+**массового удаления репозиториев GitHub** через **GitHub API**.
+
+> Удаление репозитория на GitHub необратимо — проверяйте выбор перед запуском.
 
 ## Кратко
 
@@ -23,10 +25,10 @@ GitSynchron/
 ├── ...
 ├── src/
 │   ├── GitSynchron.Core/            # Домен: Abstractions, Exceptions, Models, Services
-│   ├── GitSynchron.Infrastructure/  # Persistence (SQLite + Dapper)
+│   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV
 │   └── GitSynchron.App/             # Avalonia UI + MVVM + DI
 ├── tests/
-│   └── GitSynchron.Tests/           # xUnit-тесты
+│   └── GitSynchron.Tests/           # xUnit-тесты: Services, ViewModels, Journal, Fakes
 └── docs/                            # DocFX документация
 ```
 
@@ -34,5 +36,7 @@ GitSynchron/
 
 - [Начало работы](articles/getting-started.md)
 - [Архитектура](articles/architecture.md)
+- [GitHub API и интерфейс](articles/github-and-ui.md)
+- [База данных и журнал](articles/journal.md)
 - [CI/CD](articles/ci-cd.md)
 - [Git flow](articles/git-flow.md)
