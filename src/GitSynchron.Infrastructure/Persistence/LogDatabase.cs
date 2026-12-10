@@ -41,6 +41,18 @@ public static class LogDatabase
 
         using var connection = new SqliteConnection(BuildConnectionString(databasePath));
         connection.Open();
+        CreateSchema(connection);
+    }
+
+    /// <summary>
+    /// Создаёт таблицу <c>Log</c> и индекс на уже открытом подключении и при необходимости
+    /// добавляет столбец <c>OperationId</c> в старую таблицу.
+    /// Отдельный метод нужен, чтобы ту же схему можно было создать и в базе в памяти (в тестах).
+    /// </summary>
+    /// <param name="connection">Открытое подключение к SQLite.</param>
+    public static void CreateSchema(SqliteConnection connection)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
 
         connection.Execute(
             """
