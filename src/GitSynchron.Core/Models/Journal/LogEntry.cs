@@ -21,10 +21,10 @@ public sealed class LogEntry
     /// <summary>Что было сделано.</summary>
     public LogAction Action { get; init; }
 
-    /// <summary>Успех или ошибка.</summary>
+    /// <summary>Успех, ошибка или «пропущен».</summary>
     public LogResult Result { get; init; }
 
-    /// <summary>Текст ошибки; <c>null</c>, если действие прошло успешно.</summary>
+    /// <summary>Текст ошибки или причина пропуска; <c>null</c>, если действие прошло успешно.</summary>
     public string? ErrorMessage { get; init; }
 
     /// <summary>
@@ -49,6 +49,18 @@ public sealed class LogEntry
     /// <summary>Действие закончилось успехом (для бейджа в таблице журнала).</summary>
     public bool IsSuccess => Result == LogResult.Success;
 
+    /// <summary>Действие закончилось ошибкой (для красного бейджа).</summary>
+    public bool IsError => Result == LogResult.Error;
+
+    /// <summary>Действие пропущено (для серого бейджа).</summary>
+    public bool IsSkipped => Result == LogResult.Skipped;
+
     /// <summary>Результат по-русски, для таблицы и CSV.</summary>
-    public string ResultText => Result == LogResult.Success ? "Успех" : "Ошибка";
+    public string ResultText => Result switch
+    {
+        LogResult.Success => "Успех",
+        LogResult.Error => "Ошибка",
+        LogResult.Skipped => "Пропущен",
+        _ => Result.ToString(),
+    };
 }

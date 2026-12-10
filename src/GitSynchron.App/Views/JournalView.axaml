@@ -24,7 +24,7 @@
                 Grid.Column="4"
                 ItemsSource="{Binding ResultOptions}"
                 SelectedItem="{Binding SelectedResult}"
-                Width="110"
+                Width="125"
                 Margin="12,0,0,0" />
             <TextBox
                 Grid.Column="5"
@@ -82,7 +82,7 @@
                     SortMemberPath="Action"
                     Width="155" />
 
-                <!-- Результат: зелёный бейдж «Успех» или красный «Ошибка» -->
+                <!-- Результат: зелёный бейдж «Успех», красный «Ошибка» или серый «Пропущен» -->
                 <DataGridTemplateColumn Header="Результат" SortMemberPath="Result" Width="115">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="journal:LogEntry">
@@ -90,8 +90,11 @@
                                 <Border Classes="badge success" IsVisible="{Binding IsSuccess}">
                                     <TextBlock Text="Успех" />
                                 </Border>
-                                <Border Classes="badge error" IsVisible="{Binding !IsSuccess}">
+                                <Border Classes="badge error" IsVisible="{Binding IsError}">
                                     <TextBlock Text="Ошибка" />
+                                </Border>
+                                <Border Classes="badge skipped" IsVisible="{Binding IsSkipped}">
+                                    <TextBlock Text="Пропущен" />
                                 </Border>
                             </Grid>
                         </DataTemplate>

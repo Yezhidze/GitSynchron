@@ -47,6 +47,19 @@ public sealed class JournalService
         return AddAsync(LogAction.Delete, account, repository, operationId, error);
     }
 
+    /// <summary>
+    /// Записывает пропущенный репозиторий: удаление остановлено или пропал интернет.
+    /// Так в журнале остаётся след о каждом репозитории операции, а не только об удалённых.
+    /// </summary>
+    /// <param name="account">Логин вошедшего пользователя.</param>
+    /// <param name="repository">Репозиторий в формате <c>владелец/имя</c>.</param>
+    /// <param name="operationId">Номер операции удаления.</param>
+    /// <param name="reason">Почему репозиторий пропущен.</param>
+    public Task LogDeleteSkippedAsync(string account, string repository, Guid operationId, string reason)
+    {
+        return AddAsync(LogAction.Delete, account, repository, operationId, reason, LogResult.Skipped);
+    }
+
     /// <summary>Собирает отчёт об одной операции удаления из записей журнала.</summary>
     /// <param name="operationId">Номер операции.</param>
     /// <param name="ct">Токен отмены операции.</param>
@@ -56,7 +69,8 @@ public sealed class JournalService
         return OperationSummary.FromEntries(operationId, entries);
     }
 
-    private async Task AddAsync(LogAction action, string account, string? repository, Guid? operationId, string? error)
+    private async Task AddAsync(LogAction action, string account, string? repository, Guid? operationId, string? error,
+        LogResult? result = null)
     {
         var entry = new LogEntry
         {
@@ -64,7 +78,8 @@ public sealed class JournalService
             Account = account,
             Repository = repository,
             Action = action,
-            Result = error == null ? LogResult.Success : LogResult.Error,
+            // Если результат не указан явно: нет текста ошибки — успех, есть — ошибка.
+            Result = result ?? (error == null ? LogResult.Success : LogResult.Error),
             ErrorMessage = error,
             OperationId = operationId,
         };

@@ -22,6 +22,9 @@ public partial class JournalViewModel : ViewModelBase
     /// <summary>Значение фильтра «только ошибки».</summary>
     public const string ErrorsOnly = "Ошибка";
 
+    /// <summary>Значение фильтра «только пропущенные».</summary>
+    public const string SkippedOnly = "Пропущен";
+
     private readonly ILogRepository _log;
     private readonly IFileDialogService _files;
 
@@ -73,7 +76,7 @@ public partial class JournalViewModel : ViewModelBase
     public event Action? BackRequested;
 
     /// <summary>Варианты для списка «Результат».</summary>
-    public IReadOnlyList<string> ResultOptions { get; } = new[] { AllResults, SuccessOnly, ErrorsOnly };
+    public IReadOnlyList<string> ResultOptions { get; } = new[] { AllResults, SuccessOnly, ErrorsOnly, SkippedOnly };
 
     /// <summary>Записи, которые видны после фильтров (сначала самые новые).</summary>
     public ObservableCollection<LogEntry> Entries { get; } = new();
@@ -196,6 +199,11 @@ public partial class JournalViewModel : ViewModelBase
         }
 
         if (SelectedResult == ErrorsOnly && entry.Result != LogResult.Error)
+        {
+            return false;
+        }
+
+        if (SelectedResult == SkippedOnly && entry.Result != LogResult.Skipped)
         {
             return false;
         }

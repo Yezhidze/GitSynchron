@@ -160,7 +160,7 @@ public partial class DeleteViewModel : ViewModelBase
             {
                 if (_cancellation.IsCancellationRequested)
                 {
-                    AddResult(repo, DeletionStatus.Skipped, _skipReason);
+                    await RecordAsync(repo, DeletionStatus.Skipped, _skipReason);
                     continue;
                 }
 
@@ -191,13 +191,12 @@ public partial class DeleteViewModel : ViewModelBase
             try
             {
                 await _gitHub.DeleteRepositoryAsync(_token, repo.Owner, repo.Name, ct);
-                AddResult(repo, DeletionStatus.Deleted, null);
-                await _journal.LogDeleteAsync(_account, repo.FullName, OperationId, null);
+                await RecordAsync(repo, DeletionStatus.Deleted, null);
                 return;
             }
             catch (OperationCanceledException)
             {
-                AddResult(repo, DeletionStatus.Skipped,
+                await RecordAsync(repo, DeletionStatus.Skipped,
                     "Остановлено во время запроса — проверьте этот репозиторий на GitHub.");
                 return;
             }
@@ -207,7 +206,7 @@ public partial class DeleteViewModel : ViewModelBase
                 bool connectionBack = await HandleConnectionLostAsync(ct);
                 if (!connectionBack)
                 {
-                    AddResult(repo, DeletionStatus.Skipped, "Не удалён: нет подключения к интернету.");
+                    await RecordAsync(repo, DeletionStatus.Skipped, "Не удалён: нет подключения к интернету.");
                     return;
                 }
 
@@ -215,8 +214,7 @@ public partial class DeleteViewModel : ViewModelBase
             }
             catch (GitHubApiException ex)
             {
-                AddResult(repo, DeletionStatus.Failed, ex.Message);
-                await _journal.LogDeleteAsync(_account, repo.FullName, OperationId, ex.Message);
+                await RecordAsync(repo, DeletionStatus.Failed, ex.Message);
                 return;
             }
         }
@@ -348,7 +346,7 @@ public partial class DeleteViewModel : ViewModelBase
 
     /// <summary>
     /// Команда «Сохранить отчёт»: собирает отчёт об этой операции из журнала
-    /// (сколько удалено, сколько с ошибкой и какие) и сохраняет его в текстовый файл.
+    /// (сколько удалено, сколько с ошибкой, сколько пропущено и какие) и сохраняет его в текстовый файл.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanGoBack))]
     private async Task SaveReportAsync()
@@ -363,7 +361,7 @@ public partial class DeleteViewModel : ViewModelBase
         try
         {
             OperationSummary summary = await _journal.GetOperationSummaryAsync(OperationId);
-            string text = summary.ToReportText(SkippedCount);
+            string text = summary.ToReportText();
 
             // Кодировка UTF-8 с BOM, чтобы Блокнот и Excel правильно показали русский текст.
             await File.WriteAllTextAsync(path, text, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
@@ -386,6 +384,25 @@ public partial class DeleteViewModel : ViewModelBase
     private bool CanGoBack()
     {
         return !IsRunning;
+    }
+
+    /// <summary>
+    /// Записывает результат по одному репозиторию: строка в отчёте на экране и запись в журнале.
+    /// Так в журнал попадает каждый репозиторий операции: удалённый, с ошибкой или пропущенный.
+    /// </summary>
+    private async Task RecordAsync(Repo repo, DeletionStatus status, string? error)
+    {
+        AddResult(repo, status, error);
+
+        if (status == DeletionStatus.Skipped)
+        {
+            await _journal.LogDeleteSkippedAsync(_account, repo.FullName, OperationId, error ?? "Пропущен.");
+        }
+        else
+        {
+            // Для удалённого error равен null — запись будет «Успех», иначе «Ошибка» с текстом.
+            await _journal.LogDeleteAsync(_account, repo.FullName, OperationId, error);
+        }
     }
 
     /// <summary>Добавляет строку в отчёт и обновляет счётчики и прогресс.</summary>

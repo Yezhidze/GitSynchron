@@ -3,19 +3,20 @@ using System.Text;
 namespace GitSynchron.Core.Models.Journal;
 
 /// <summary>
-/// Отчёт об одной операции удаления: сколько репозиториев удалено, сколько с ошибкой и какие именно.
+/// Отчёт об одной операции удаления: сколько репозиториев удалено, сколько с ошибкой, сколько пропущено и какие именно.
 /// Собирается из записей журнала с одним <see cref="LogEntry.OperationId"/>.
 /// </summary>
 public sealed class OperationSummary
 {
     private OperationSummary(Guid operationId, string account, DateTimeOffset? startedAt,
-        IReadOnlyList<LogEntry> deleted, IReadOnlyList<LogEntry> failed)
+        IReadOnlyList<LogEntry> deleted, IReadOnlyList<LogEntry> failed, IReadOnlyList<LogEntry> skipped)
     {
         OperationId = operationId;
         Account = account;
         StartedAt = startedAt;
         Deleted = deleted;
         Failed = failed;
+        Skipped = skipped;
     }
 
     /// <summary>Номер операции.</summary>
@@ -33,11 +34,17 @@ public sealed class OperationSummary
     /// <summary>Репозитории, которые удалить не удалось (с текстом ошибки).</summary>
     public IReadOnlyList<LogEntry> Failed { get; }
 
+    /// <summary>Репозитории, до которых удаление не дошло (остановка или нет интернета), с причиной.</summary>
+    public IReadOnlyList<LogEntry> Skipped { get; }
+
     /// <summary>Сколько репозиториев удалено.</summary>
     public int DeletedCount => Deleted.Count;
 
     /// <summary>Сколько репозиториев не удалось удалить.</summary>
     public int FailedCount => Failed.Count;
+
+    /// <summary>Сколько репозиториев пропущено.</summary>
+    public int SkippedCount => Skipped.Count;
 
     /// <summary>Собирает отчёт из записей журнала. Записи других операций и других действий игнорируются.</summary>
     /// <param name="operationId">Номер операции.</param>
@@ -46,6 +53,7 @@ public sealed class OperationSummary
     {
         var deleted = new List<LogEntry>();
         var failed = new List<LogEntry>();
+        var skipped = new List<LogEntry>();
 
         // Порядок как при удалении: от старых записей к новым.
         foreach (LogEntry entry in entries.Where(e => e.OperationId == operationId && e.Action == LogAction.Delete)
@@ -55,21 +63,22 @@ public sealed class OperationSummary
             {
                 deleted.Add(entry);
             }
+            else if (entry.Result == LogResult.Skipped)
+            {
+                skipped.Add(entry);
+            }
             else
             {
                 failed.Add(entry);
             }
         }
 
-        LogEntry? first = deleted.Concat(failed).OrderBy(e => e.Timestamp).FirstOrDefault();
-        return new OperationSummary(operationId, first?.Account ?? string.Empty, first?.Timestamp, deleted, failed);
+        LogEntry? first = deleted.Concat(failed).Concat(skipped).OrderBy(e => e.Timestamp).FirstOrDefault();
+        return new OperationSummary(operationId, first?.Account ?? string.Empty, first?.Timestamp, deleted, failed, skipped);
     }
 
     /// <summary>Текст отчёта для сохранения в файл или показа пользователю.</summary>
-    /// <param name="skippedCount">
-    /// Сколько репозиториев не обработано из-за остановки (их нет в журнале, поэтому число передаётся отдельно).
-    /// </param>
-    public string ToReportText(int skippedCount = 0)
+    public string ToReportText()
     {
         var text = new StringBuilder();
         text.AppendLine("Отчёт об удалении репозиториев GitHub");
@@ -83,10 +92,7 @@ public sealed class OperationSummary
         text.AppendLine();
         text.AppendLine($"Удалено: {DeletedCount}");
         text.AppendLine($"С ошибкой: {FailedCount}");
-        if (skippedCount > 0)
-        {
-            text.AppendLine($"Пропущено (удаление остановлено): {skippedCount}");
-        }
+        text.AppendLine($"Пропущено: {SkippedCount}");
 
         if (DeletedCount > 0)
         {
@@ -103,6 +109,16 @@ public sealed class OperationSummary
             text.AppendLine();
             text.AppendLine("Не удалось удалить:");
             foreach (LogEntry entry in Failed)
+            {
+                text.AppendLine($"  {entry.Repository} — {entry.ErrorMessage}");
+            }
+        }
+
+        if (SkippedCount > 0)
+        {
+            text.AppendLine();
+            text.AppendLine("Пропущены (остались на GitHub):");
+            foreach (LogEntry entry in Skipped)
             {
                 text.AppendLine($"  {entry.Repository} — {entry.ErrorMessage}");
             }
