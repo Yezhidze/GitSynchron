@@ -26,26 +26,26 @@
         <!-- Красное предупреждение -->
         <Border
             DockPanel.Dock="Top"
-            Background="#FDE7E9"
-            BorderBrush="#D13438"
+            Background="{DynamicResource WarningBackgroundBrush}"
+            BorderBrush="{DynamicResource WarningBorderBrush}"
             BorderThickness="1"
             CornerRadius="4"
             Padding="12"
             Margin="0,0,0,8">
-            <TextBlock Text="{Binding Warning}" Foreground="#A4262C" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Warning}" Foreground="{DynamicResource WarningTextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" />
         </Border>
 
         <!-- Предупреждение про форки: только если форки есть -->
         <Border
             DockPanel.Dock="Top"
             IsVisible="{Binding HasForks}"
-            Background="#FFF4CE"
-            BorderBrush="#C19C00"
+            Background="{DynamicResource ForkBackgroundBrush}"
+            BorderBrush="{DynamicResource ForkBorderBrush}"
             BorderThickness="1"
             CornerRadius="4"
             Padding="12"
             Margin="0,0,0,8">
-            <TextBlock Text="{Binding ForkWarning}" Foreground="#6B5200" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ForkWarning}" Foreground="{DynamicResource ForkTextBrush}" TextWrapping="Wrap" />
         </Border>
 
         <TextBlock DockPanel.Dock="Top" Text="Будут удалены:" Margin="0,4,0,4" />
@@ -54,14 +54,14 @@
         <ListBox
             ItemsSource="{Binding Repos}"
             Background="Transparent"
-            BorderBrush="#C8C8C8"
+            BorderBrush="{DynamicResource SubtleBorderBrush}"
             BorderThickness="1"
             CornerRadius="4">
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="gh:Repo">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="{Binding FullName}" />
-                        <TextBlock Grid.Column="1" Text="форк" IsVisible="{Binding IsFork}" Foreground="#C19C00" />
+                        <TextBlock Grid.Column="1" Text="форк" IsVisible="{Binding IsFork}" Foreground="{DynamicResource ForkTextBrush}" />
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>

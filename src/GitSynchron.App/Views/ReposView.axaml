@@ -44,7 +44,7 @@
             DockPanel.Dock="Top"
             Text="{Binding ErrorMessage}"
             IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-            Foreground="#D13438"
+            Foreground="{DynamicResource ErrorTextBrush}"
             TextWrapping="Wrap"
             Margin="0,0,0,8" />
 
@@ -55,6 +55,7 @@
             CanUserSortColumns="True"
             CanUserResizeColumns="True"
             GridLinesVisibility="Horizontal"
+            HorizontalGridLinesBrush="{DynamicResource TableLineBrush}"
             SelectionMode="Single">
             <DataGrid.Columns>
                 <!-- Галочка в шаблоне, чтобы она переключалась одним щелчком -->

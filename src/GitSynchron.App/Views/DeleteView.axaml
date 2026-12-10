@@ -52,7 +52,8 @@
             ItemsSource="{Binding Results}"
             AutoGenerateColumns="False"
             IsReadOnly="True"
-            GridLinesVisibility="Horizontal">
+            GridLinesVisibility="Horizontal"
+            HorizontalGridLinesBrush="{DynamicResource TableLineBrush}">
             <DataGrid.Columns>
                 <DataGridTextColumn x:DataType="models:DeletionResult" Header="Репозиторий" Binding="{Binding FullName, Mode=OneWay}" Width="220" />
                 <DataGridTextColumn x:DataType="models:DeletionResult" Header="Результат" Binding="{Binding StatusText, Mode=OneWay}" Width="110" />
