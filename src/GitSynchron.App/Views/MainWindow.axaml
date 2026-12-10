@@ -4,10 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:GitSynchron.App.ViewModels"
     Title="GitSynchron"
-    Width="900"
-    Height="600"
+    Width="1100"
+    Height="650"
     x:DataType="vm:MainViewModel">
 
-    <!-- Текущий экран. Представление для него подбирает ViewLocator (окна экранов — блок 5). -->
+    <!-- Текущий экран. Представление для него подбирает ViewLocator (LoginView, ReposView, ConfirmView, DeleteView). -->
     <ContentControl Margin="16" Content="{Binding CurrentViewModel}" />
 </Window>
