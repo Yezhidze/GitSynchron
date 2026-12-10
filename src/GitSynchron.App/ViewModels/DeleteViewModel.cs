@@ -109,9 +109,6 @@ public partial class DeleteViewModel : ViewModelBase
     /// <summary>Сколько репозиториев нужно удалить.</summary>
     public int TotalCount { get; }
 
-    /// <summary>Раз в сколько секунд проверяется интернет при отложенном удалении (для надписи на экране).</summary>
-    public int CheckIntervalSeconds => (int)_checkInterval.TotalSeconds;
-
     /// <summary>Итоговый отчёт: по строке на каждый репозиторий.</summary>
     public ObservableCollection<DeletionResult> Results { get; } = new();
 
