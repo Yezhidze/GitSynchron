@@ -6,6 +6,8 @@
   href: github-and-ui.md
 - name: База данных и журнал
   href: journal.md
+- name: Сохранённые аккаунты
+  href: saved-accounts.md
 - name: CI/CD
   href: ci-cd.md
 - name: Git flow
