@@ -36,13 +36,14 @@ public sealed record SavedAccount
     [JsonIgnore]
     public string DisplayText => $"{Login} · {MaskedToken} · {ExpirationText}";
 
-    /// <summary>Токен в замаскированном виде: префикс, многоточие и последние четыре символа.</summary>
-    [JsonIgnore]
-    public string MaskedToken => new TokenMask(TokenType, TokenTail).Prefix + "…" + TokenTail;
+    /// <summary>
+    /// Токен в замаскированном виде: префикс, многоточие и последние четыре символа.
+    /// Свойство приватное и нужно только для <see cref="DisplayText"/>, поэтому в JSON оно не попадает и без <c>[JsonIgnore]</c>.
+    /// </summary>
+    private string MaskedToken => new TokenMask(TokenType, TokenTail).Prefix + "…" + TokenTail;
 
-    /// <summary>Срок действия словами: «до 31.12.2026» или «бессрочный».</summary>
-    [JsonIgnore]
-    public string ExpirationText => ExpiresAt is { } expires
+    /// <summary>Срок действия словами: «до 31.12.2026» или «бессрочный». Приватное, как и <see cref="MaskedToken"/>.</summary>
+    private string ExpirationText => ExpiresAt is { } expires
         ? "до " + expires.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
         : "бессрочный";
 

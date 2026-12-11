@@ -24,19 +24,16 @@ public sealed class MacKeychainTokenStore : ITokenStore
     public const int ItemNotFoundExitCode = 44;
 
     private readonly ICommandRunner _runner;
-    private readonly string _securityPath;
 
     /// <summary>Создаёт хранилище.</summary>
     /// <param name="runner">Запуск программ (в тестах — подделка).</param>
-    /// <param name="securityPath">Путь к <c>security</c>.</param>
-    public MacKeychainTokenStore(ICommandRunner runner, string securityPath = DefaultSecurityPath)
+    public MacKeychainTokenStore(ICommandRunner runner)
     {
         _runner = runner;
-        _securityPath = securityPath;
     }
 
     /// <inheritdoc />
-    public bool IsSupported => File.Exists(_securityPath);
+    public bool IsSupported => File.Exists(DefaultSecurityPath);
 
     /// <inheritdoc />
     public async Task SaveTokenAsync(string login, string token, CancellationToken ct = default)
@@ -45,7 +42,7 @@ public sealed class MacKeychainTokenStore : ITokenStore
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
 
         // -U: если запись уже есть, обновить её, а не падать с ошибкой «уже существует».
-        CommandResult result = await _runner.RunAsync(_securityPath,
+        CommandResult result = await _runner.RunAsync(DefaultSecurityPath,
             ["add-generic-password", "-U", "-s", ServiceName, "-a", Key(login), "-w", token.Trim()], null, ct);
 
         if (result.ExitCode != 0)
@@ -60,7 +57,7 @@ public sealed class MacKeychainTokenStore : ITokenStore
         ArgumentException.ThrowIfNullOrWhiteSpace(login);
 
         // -w: вывести только пароль, без остальных полей записи.
-        CommandResult result = await _runner.RunAsync(_securityPath,
+        CommandResult result = await _runner.RunAsync(DefaultSecurityPath,
             ["find-generic-password", "-s", ServiceName, "-a", Key(login), "-w"], null, ct);
 
         if (result.ExitCode == ItemNotFoundExitCode)
@@ -82,7 +79,7 @@ public sealed class MacKeychainTokenStore : ITokenStore
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(login);
 
-        CommandResult result = await _runner.RunAsync(_securityPath,
+        CommandResult result = await _runner.RunAsync(DefaultSecurityPath,
             ["delete-generic-password", "-s", ServiceName, "-a", Key(login)], null, ct);
 
         if (result.ExitCode != 0 && result.ExitCode != ItemNotFoundExitCode)

@@ -28,9 +28,6 @@ public sealed class JsonSavedAccountsRepository : ISavedAccountsRepository
         _path = path;
     }
 
-    /// <summary>Путь к файлу, с которым работает хранилище.</summary>
-    public string FilePath => _path;
-
     /// <summary>
     /// Путь по умолчанию: <c>%APPDATA%\GitSynchron\accounts.json</c> на Windows
     /// и <c>~/.config/GitSynchron/accounts.json</c> на Linux и macOS
@@ -131,6 +128,7 @@ public sealed class JsonSavedAccountsRepository : ISavedAccountsRepository
     /// Атомарная запись: сначала пишем во временный файл рядом, потом одной операцией
     /// <see cref="File.Move(string, string, bool)"/> заменяем им настоящий. Если программа упадёт
     /// посреди записи, испортится только временный файл, а старый <c>accounts.json</c> останется целым.
+    /// Порядок записей здесь не важен: при чтении список всё равно сортируется по времени последнего входа.
     /// </summary>
     private async Task WriteAsync(List<SavedAccount> accounts, CancellationToken ct)
     {
@@ -140,12 +138,11 @@ public sealed class JsonSavedAccountsRepository : ISavedAccountsRepository
             Directory.CreateDirectory(folder);
         }
 
-        List<SavedAccount> ordered = accounts.OrderByDescending(a => a.LastLoginAt).ToList();
         string tempPath = _path + ".tmp";
 
         await using (FileStream stream = File.Create(tempPath))
         {
-            await JsonSerializer.SerializeAsync(stream, ordered, JsonOptions, ct);
+            await JsonSerializer.SerializeAsync(stream, accounts, JsonOptions, ct);
         }
 
         File.Move(tempPath, _path, overwrite: true);

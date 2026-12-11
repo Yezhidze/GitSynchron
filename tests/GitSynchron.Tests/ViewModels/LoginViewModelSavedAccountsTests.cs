@@ -190,6 +190,8 @@ public sealed class LoginViewModelSavedAccountsTests
 
         Assert.True(loggedIn);
         Assert.Empty(_accounts.Accounts);
+        Assert.Null(vm.ErrorMessage);
+        Assert.Equal("Вход выполнен, но токен не удалось запомнить: хранилище заблокировано", vm.InfoMessage);
     }
 
     [Fact]

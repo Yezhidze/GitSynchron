@@ -238,7 +238,9 @@ public partial class LoginViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Вход уже прошёл; если хранилище недоступно, просто не запоминаем.
+            // Вход уже прошёл, поэтому ошибку сохранения не считаем ошибкой входа,
+            // но и не прячем: пользователь должен знать, что токен не запомнен.
+            InfoMessage = "Вход выполнен, но токен не удалось запомнить: " + ex.Message;
         }
     }
 

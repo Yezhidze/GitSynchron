@@ -120,7 +120,7 @@ public sealed class TokenStoreTests
     [Fact]
     public async Task Mac_Save_UsesUpdateFlagAndServiceName()
     {
-        var store = new MacKeychainTokenStore(_runner, "/usr/bin/security");
+        var store = new MacKeychainTokenStore(_runner);
 
         await store.SaveTokenAsync("Yezhidze", "ghp_abc12345");
 
@@ -134,7 +134,7 @@ public sealed class TokenStoreTests
     [Fact]
     public async Task Mac_Find_NotFoundCode44_GivesNull_AndOtherErrorThrows()
     {
-        var store = new MacKeychainTokenStore(_runner, "/usr/bin/security");
+        var store = new MacKeychainTokenStore(_runner);
 
         _runner.Result = new CommandResult(MacKeychainTokenStore.ItemNotFoundExitCode, string.Empty);
         Assert.Null(await store.GetTokenAsync("me"));
