@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using GitSynchron.Core.Models.GitHub;
 
 namespace GitSynchron.Core.Models.Accounts;
@@ -35,12 +36,15 @@ public sealed record SavedAccount
     /// Текст для выпадающего списка: <c>Yezhidze · ghp_…a1b2 · до 31.12.2026</c>
     /// или <c>Yezhidze · ghp_…a1b2 · бессрочный</c>.
     /// </summary>
+    [JsonIgnore]
     public string DisplayText => $"{Login} · {MaskedToken} · {ExpirationText}";
 
     /// <summary>Токен в замаскированном виде: префикс, многоточие и последние четыре символа.</summary>
+    [JsonIgnore]
     public string MaskedToken => new TokenMask(TokenType, TokenTail).Prefix + "…" + TokenTail;
 
     /// <summary>Срок действия словами: «до 31.12.2026» или «бессрочный».</summary>
+    [JsonIgnore]
     public string ExpirationText => ExpiresAt is { } expires
         ? "до " + expires.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
         : "бессрочный";
