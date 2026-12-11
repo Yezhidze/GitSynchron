@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Yezhidze/GitSynchron/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Yezhidze/GitSynchron/actions/workflows/ci.yml)
 [![Документация](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://yezhidze.github.io/GitSynchron/)
-[![Архитектура в Holst](https://img.shields.io/badge/architecture-Holst-orange)](https://app.holst.so/invite/929a4806-97ef-4c56-b4fb-955af268d47c)
+[![Архитектура в Holst](https://img.shields.io/badge/architecture-Holst-orange)](https://app.holst.so/invite/0da17131-dcb8-41ec-a6e4-bef19f6e7975)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 **GitSynchron** — кроссплатформенное десктопное приложение для **массового удаления репозиториев GitHub**. Это его главная цель: войти по токену, увидеть все свои репозитории, отметить ненужные и удалить их за один проход, не открывая страницу каждого репозитория вручную.
@@ -65,13 +65,13 @@ flowchart LR
 
 CSV-файл журнала сохраняется в кодировке UTF-8 с BOM, а в качестве разделителя используется `;`: так Excel с русскими региональными настройками открывает русский текст без «кракозябр» и сразу раскладывает данные по столбцам.
 
-Подробнее — в статье [Архитектура](docs/articles/architecture.md). Схемы архитектуры и пользовательского сценария на доске: **[Архитектура проекта в Holst](https://app.holst.so/invite/929a4806-97ef-4c56-b4fb-955af268d47c)** (только просмотр).
+Подробнее — в статье [Архитектура](docs/articles/architecture.md). Схемы архитектуры и пользовательского сценария на доске: **[Архитектура проекта в Holst](https://app.holst.so/invite/0da17131-dcb8-41ec-a6e4-bef19f6e7975)** (только просмотр).
 
 ## 💾 Сохранённые аккаунты
 
 Функция включается только по желанию пользователя. Без флажка «Запомнить токен» программа работает как раньше: токен живёт только в памяти.
 
-- **Где токен.** Сам токен хранится **только в защищённом хранилище паролей системы**: на Windows в Диспетчере учётных данных (запись `GitSynchron:логин`), на macOS в связке ключей (сервис `GitSynchron`), на Linux в libsecret через `secret-tool` (атрибуты `service=GitSynchron`, `account=логин`). Если на системе такого хранилища нет (например, на Linux не установлен `secret-tool`), флажок «Запомнить токен» не показывается.
+- **Где токен.** Сам токен хранится **только в защищённом хранилище паролей системы**: на Windows в Диспетчере учётных данных (запись `GitSynchron:логин`), на macOS в связке ключей (сервис `GitSynchron`), на Linux в libsecret через `secret-tool` (атрибуты `service=GitSynchron`, `account=логин`). Если на системе такого хранилища нет (например, на Linux не установлена программа `secret-tool` из пакета `libsecret-tools`), флажок «Запомнить токен» не показывается.
 - **Где список аккаунтов.** В файле `accounts.json`: на Windows `%APPDATA%\GitSynchron\accounts.json`, на Linux и macOS `~/.config/GitSynchron/accounts.json`. В нём **нет токена**, только логин, адрес аватара, вид токена (`Classic` / `FineGrained`), последние 4 символа, срок действия, права (`X-OAuth-Scopes`) и время последнего входа.
 - **Срок действия.** GitHub сообщает срок в заголовке `github-authentication-token-expiration`. Если до окончания осталось 7 дней или меньше или срок уже прошёл, на экране входа появляется предупреждение.
 - **Если токен перестал работать.** Когда GitHub отвечает 401 на сохранённый токен, аккаунт сам удаляется из списка и из хранилища, а программа об этом сообщает.
@@ -186,11 +186,11 @@ GitSynchron/
 │   ├── toc.yml
 │   └── articles/ (architecture, ci-cd, getting-started, git-flow, github-and-ui, journal, saved-accounts)
 ├── src/
-│   ├── GitSynchron.Core/            # Модели, IGitHubService, GitHubService, JournalService, ошибки
+│   ├── GitSynchron.Core/            # Модели, IGitHubService, GitHubService, JournalService, ошибки; SavedAccount, ITokenStore
 │   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV; accounts.json и хранилища токенов
 │   └── GitSynchron.App/             # Avalonia UI, view-модели экранов, DI
 └── tests/
-    └── GitSynchron.Tests/           # xUnit: Fakes, Services, ViewModels, Journal
+    └── GitSynchron.Tests/           # xUnit: Fakes, Services, ViewModels, Journal, Accounts
 ```
 
 ## 📄 Лицензия

@@ -28,7 +28,7 @@ GitSynchron/
 │   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV; accounts.json и хранилища токенов
 │   └── GitSynchron.App/             # Avalonia UI + MVVM + DI
 ├── tests/
-│   └── GitSynchron.Tests/           # xUnit-тесты: Services, ViewModels, Journal, Fakes
+│   └── GitSynchron.Tests/           # xUnit-тесты: Services, ViewModels, Journal, Accounts, Fakes
 └── docs/                            # DocFX документация
 ```
 
@@ -41,4 +41,4 @@ GitSynchron/
 - [Сохранённые аккаунты](articles/saved-accounts.md)
 - [CI/CD](articles/ci-cd.md)
 - [Git flow](articles/git-flow.md)
-- [Архитектура проекта в Holst](https://app.holst.so/invite/929a4806-97ef-4c56-b4fb-955af268d47c) — схемы архитектуры и пользовательского сценария (только просмотр)
+- [Архитектура проекта в Holst](https://app.holst.so/invite/0da17131-dcb8-41ec-a6e4-bef19f6e7975) — схемы архитектуры и пользовательского сценария (только просмотр)

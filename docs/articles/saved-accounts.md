@@ -8,7 +8,7 @@
 
 | Что | Где хранится | Почему |
 |---|---|---|
-| Логин, аватар, вид токена, последние 4 символа, срок, права, время входа | `accounts.json` (обычный файл) | Это не секрет, по этим данным токен не восстановить |
+| Логин, адрес аватара (сохраняется, но в списке пока не показывается), вид токена, последние 4 символа, срок, права, время входа | `accounts.json` (обычный файл) | Это не секрет, по этим данным токен не восстановить |
 | Сам токен | Хранилище паролей системы | Система шифрует его ключом пользователя; в обычные файлы токен не попадает никогда |
 
 Путь к `accounts.json` берётся из `Environment.SpecialFolder.ApplicationData`:
@@ -37,14 +37,14 @@
 | Класс | Проект | Назначение |
 |---|---|---|
 | `SavedAccount` | Core | Запись списка (record). `DisplayText` — текст для списка: `Yezhidze · ghp_…a1b2 · до 31.12.2026` или `… · бессрочный`. `GetExpiryWarning` — предупреждение о сроке. `FromLogin` — запись по ответу GitHub, без самого токена |
-| `TokenMask`, `TokenType` | Core | Вид токена по префиксу (`ghp_` — классический, `github_pat_` — fine-grained) и последние 4 символа |
+| `TokenMask`, `TokenType` | Core | Вид токена по префиксу (`ghp_` — классический, `github_pat_` — fine-grained, другой префикс — `Unknown`) и последние 4 символа |
 | `GitHubTokenHeaders` | Core | Разбор заголовков `github-authentication-token-expiration` (срок) и `X-OAuth-Scopes` (права) |
 | `ISavedAccountsRepository` | Core | Интерфейс списка: `GetAllAsync`, `SaveAsync` (добавить или заменить по логину), `RemoveAsync` |
 | `ITokenStore` | Core | Интерфейс хранилища токенов: `IsSupported`, `SaveTokenAsync`, `GetTokenAsync`, `DeleteTokenAsync` |
 | `JsonSavedAccountsRepository` | Infrastructure | `accounts.json` через System.Text.Json: атомарная запись, `SemaphoreSlim`, испорченный файл — пустой список |
 | `WindowsCredentialTokenStore` | Infrastructure | Диспетчер учётных данных Windows через P/Invoke (`CredWriteW`, `CredReadW`, `CredDeleteW`, `CredFree`), запись `GitSynchron:логин` |
 | `MacKeychainTokenStore` | Infrastructure | Связка ключей macOS через программу `security` |
-| `LinuxSecretToolTokenStore` | Infrastructure | libsecret через `secret-tool`, токен передаётся через stdin |
+| `LinuxSecretToolTokenStore` | Infrastructure | libsecret через `secret-tool` (ставится пакетом `libsecret-tools`), токен передаётся через stdin |
 | `UnsupportedTokenStore` | Infrastructure | Для систем без хранилища: `IsSupported = false`, ничего не сохраняет |
 | `TokenStoreFactory` | Infrastructure | Выбирает хранилище через `OperatingSystem.IsWindows()` / `IsMacOS()` / `IsLinux()` |
 | `LoginViewModel`, `LoginView` | App | Выпадающий список, «Запомнить токен», «Удалить из списка», предупреждение о сроке |
