@@ -10,9 +10,11 @@ GitSynchron построен по принципу чистой архитект
 Доменный слой, не зависящий от инфраструктуры и UI.
 
 - **Abstractions/** — интерфейсы сервисов и репозиториев
-  (`IGitHubApiClient`, `ISyncItemRepository`).
-- **Models/** — доменные модели (`GitHubRepository`, `SyncItem`).
-- **Services/** — реализации доменных сервисов (`GitHubApiClient`).
+  (`IGitHubService`, `ILogRepository`).
+- **Models/** — доменные модели (`Repo`, `GitHubUser`) и `Models/Journal`:
+  запись журнала `LogEntry` с перечислениями `LogAction` и `LogResult`, итог операции `OperationSummary`.
+- **Services/** — `GitHubService` (запросы к GitHub REST API),
+  `GitHubErrorTranslator` (понятные сообщения об ошибках) и `JournalService` (запись событий в журнал).
 - **Exceptions/** — типизированные исключения домена (`GitHubApiException`,
   `GitSynchronException`).
 
@@ -20,24 +22,37 @@ GitSynchron построен по принципу чистой архитект
 
 Реализация инфраструктурных интересов: персистентность.
 
-- **Persistence/** — репозиторий `SyncItemRepository` на SQLite + Dapper,
-  регистрация которых выполнена через dependency injection.
+- **Persistence/** — `LogDatabase` (путь к базе в папке данных пользователя и
+  создание таблицы `Log` при первом запуске), `LogRepository` (запись, чтение и
+  экспорт журнала в CSV через Dapper) и `CsvWriter` (разделитель `;`, экранирование значений).
+- **ServiceCollectionExtensions** — метод `AddGitSynchronInfrastructure()`
+  регистрирует журнал в DI и сразу создаёт базу, если её нет.
 
 ### GitSynchron.App
 
 Тонкий слой представления (Avalonia UI).
 
-- **ViewModels/** — view-модели (`MainViewModel`, `ViewModelBase`).
-- **Views/** — окна и элементы (`MainWindow`).
+- **ViewModels/** — view-модели экранов: `LoginViewModel`, `ReposViewModel`
+  (+ `RepoItemViewModel`), `ConfirmViewModel`, `DeleteViewModel`, `JournalViewModel` и
+  `MainViewModel`, который переключает экраны.
+- **Services/** — `IFileDialogService` и `FileDialogService`: окно «Сохранить как» через `StorageProvider`.
+- **Models/** — `DeletionResult`, строка итогового отчёта об удалении.
+- **Views/** — главное окно (`MainWindow`) и экраны `LoginView`, `ReposView`, `ConfirmView`, `DeleteView`, `JournalView`.
 - **ViewLocator.cs** — сопоставляет view-модель с представлением по соглашению.
 
 ## Поток данных
 
-1. `MainViewModel` вызывает `IGitHubApiClient` для получения репозиториев.
-2. `GitHubApiClient` выполняет HTTP-запрос к GitHub API и маппит ответ
-   в модели `GitHubRepository`.
-3. Репозиторий `ISyncItemRepository` (реализация в Infrastructure) сохраняет
-   состояние синхронизации в SQLite.
+1. `LoginViewModel` проверяет токен через `IGitHubService.GetCurrentUserAsync`.
+2. `ReposViewModel` загружает все репозитории (`GetRepositoriesAsync`,
+   постранично по 100), фильтрует и отмечает их.
+3. `ConfirmViewModel` показывает предупреждение, `DeleteViewModel` удаляет
+   репозитории по одному (`DeleteRepositoryAsync`) и собирает отчёт.
+4. Каждое действие записывается в журнал через `JournalService` → `ILogRepository`
+   (реализация `LogRepository` в Infrastructure, локальная база SQLite). Все репозитории одного запуска
+   удаления получают общий `OperationId`.
+5. `JournalViewModel` показывает журнал с фильтрами и выгружает показанные записи в CSV.
+
+Подробнее: [GitHub API и интерфейс](github-and-ui.md), [База данных и журнал](journal.md).
 
 ## Зависимости
 
@@ -45,7 +60,7 @@ GitSynchron построен по принципу чистой архитект
 App → Core
 App → Infrastructure
 Infrastructure → Core
-Tests → Core, Infrastructure
+Tests → Core, Infrastructure, App
 ```
 
 Core не зависит от Infrastructure и UI, что упрощает тестирование и замену

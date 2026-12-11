@@ -3,27 +3,32 @@
   "metadata": [
     {
       "src": {
-        "files": ["**/*.csproj"],
+        "files": [
+          "**/*.csproj"
+        ],
         "src": "../src"
       },
-      "dest": "obj/api",
+      "dest": "api",
       "filter": "filterConfig.yml"
     }
   ],
   "build": {
     "content": [
       {
-        "files": ["**/*.md", "**/toc.yml"],
-        "exclude": ["obj/**"]
+        "files": [
+          "**/*.md",
+          "**/toc.yml"
+        ],
+        "exclude": [
+          "_site/**",
+          "api/**",
+          "obj/**"
+        ]
       },
       {
-        "files": ["obj/api/**/*.yml", "obj/api/toc.yml"],
-        "src": "."
-      }
-    ],
-    "resource": [
-      {
-        "files": ["images/**"]
+        "files": [
+          "api/**.yml"
+        ]
       }
     ],
     "globalMetadata": {
@@ -32,6 +37,9 @@
       "_enableSearch": "true"
     },
     "dest": "_site",
-    "template": ["default"]
+    "template": [
+      "default",
+      "modern"
+    ]
   }
 }

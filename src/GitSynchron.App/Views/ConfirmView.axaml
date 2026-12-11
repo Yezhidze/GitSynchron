@@ -1,0 +1,73 @@
+<UserControl
+    x:Class="GitSynchron.App.Views.ConfirmView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:GitSynchron.App.ViewModels"
+    xmlns:gh="using:GitSynchron.Core.Models.GitHub"
+    x:DataType="vm:ConfirmViewModel">
+
+    <DockPanel>
+        <TextBlock
+            DockPanel.Dock="Top"
+            Text="Подтверждение удаления"
+            FontSize="22"
+            FontWeight="Bold"
+            Margin="0,0,0,12" />
+
+        <!-- Низ: галочка «я понимаю» и кнопки -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="12" Margin="0,12,0,0">
+            <CheckBox IsChecked="{Binding IsConfirmed}" Content="Я понимаю, что удаление необратимо" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Content="Отмена" Command="{Binding CancelCommand}" />
+                <Button Content="Удалить" Command="{Binding ConfirmCommand}" Classes="danger" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Красное предупреждение -->
+        <Border
+            DockPanel.Dock="Top"
+            Background="{DynamicResource WarningBackgroundBrush}"
+            BorderBrush="{DynamicResource WarningBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="12"
+            Margin="0,0,0,8">
+            <TextBlock Text="{Binding Warning}" Foreground="{DynamicResource WarningTextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Предупреждение про форки: только если форки есть -->
+        <Border
+            DockPanel.Dock="Top"
+            IsVisible="{Binding HasForks}"
+            Background="{DynamicResource ForkBackgroundBrush}"
+            BorderBrush="{DynamicResource ForkBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="12"
+            Margin="0,0,0,8">
+            <TextBlock Text="{Binding ForkWarning}" Foreground="{DynamicResource ForkTextBrush}" TextWrapping="Wrap" />
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top" Text="Будут удалены:" Margin="0,4,0,4" />
+
+        <!-- Список выбранных репозиториев -->
+        <ListBox
+            ItemsSource="{Binding Repos}"
+            Background="Transparent"
+            BorderBrush="{DynamicResource SubtleBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="gh:Repo">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding FullName}" />
+                        <!-- Бейдж fork — такой же, как в списке репозиториев -->
+                        <Border Grid.Column="1" Classes="badge fork" IsVisible="{Binding IsFork}">
+                            <TextBlock Text="fork" />
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>
