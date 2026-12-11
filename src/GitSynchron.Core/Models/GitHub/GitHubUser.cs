@@ -16,4 +16,17 @@ public sealed class GitHubUser
     /// <summary>Отображаемое имя; <c>null</c>, если пользователь его не указал.</summary>
     [JsonPropertyName("name")]
     public string? Name { get; init; }
+
+    /// <summary>
+    /// Когда токен перестанет действовать. Берётся не из тела ответа, а из заголовка
+    /// <c>github-authentication-token-expiration</c>; <c>null</c>, если срока нет.
+    /// </summary>
+    [JsonIgnore]
+    public DateTimeOffset? TokenExpiresAt { get; init; }
+
+    /// <summary>
+    /// Права токена из заголовка <c>X-OAuth-Scopes</c>. У fine-grained токенов список пуст.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> TokenScopes { get; init; } = Array.Empty<string>();
 }

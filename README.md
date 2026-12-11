@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/Yezhidze/GitSynchron/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Yezhidze/GitSynchron/actions/workflows/ci.yml)
 [![Документация](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://yezhidze.github.io/GitSynchron/)
+[![Архитектура в Holst](https://img.shields.io/badge/architecture-Holst-orange)](https://app.holst.so/invite/0da17131-dcb8-41ec-a6e4-bef19f6e7975)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 **GitSynchron** — кроссплатформенное десктопное приложение для **массового удаления репозиториев GitHub**. Это его главная цель: войти по токену, увидеть все свои репозитории, отметить ненужные и удалить их за один проход, не открывая страницу каждого репозитория вручную.
@@ -12,7 +13,8 @@
 
 | Возможность | Как это работает |
 |---|---|
-| 🔑 Вход по токену | Персональный токен GitHub вводится в окне входа и хранится только в памяти. Одновременно работает **один аккаунт**: чтобы сменить аккаунт, нажмите «Выйти» и войдите с другим токеном. |
+| 🔑 Вход по токену | Персональный токен GitHub вводится в окне входа. По умолчанию он хранится только в памяти, пока программа открыта. Одновременно работает **один аккаунт**: чтобы сменить аккаунт, нажмите «Выйти» и войдите с другим токеном. |
+| 💾 Сохранённые аккаунты | По желанию (флажок **«Запомнить токен»**) токен сохраняется в защищённом хранилище паролей системы, а логин, замаскированный токен и срок действия появляются в выпадающем списке на экране входа: `Yezhidze · ghp_…a1b2 · до 31.12.2026`. Подробнее — в статье [Сохранённые аккаунты](docs/articles/saved-accounts.md). |
 | 📋 Список репозиториев | Все репозитории: личные, приватные и репозитории организаций. Цветные значки «Приватный», «Форк», «Архив». |
 | 🔎 Поиск и фильтры | Поиск по названию и описанию, фильтры «Только форки» и «Только приватные» (работают вместе с поиском). Выбор галочками, «Выбрать все». Скрытые поиском репозитории теряют галочку, чтобы нельзя было удалить то, чего не видно. |
 | ✅ Подтверждение | Окно перед удалением: список выбранных репозиториев, предупреждение про форки и обязательная галочка «я понимаю». |
@@ -31,6 +33,8 @@
 | **MVVM** (CommunityToolkit.Mvvm) | Разделение экрана и логики |
 | **GitHub REST API** | Проверка токена, список и удаление репозиториев |
 | **SQLite + Dapper** | Локальный журнал операций |
+| **System.Text.Json** | Файл сохранённых аккаунтов `accounts.json` |
+| **Хранилища паролей ОС** | Windows Credential Manager (P/Invoke `advapi32`), macOS Keychain (`security`), Linux libsecret (`secret-tool`) |
 | **xUnit** | Автоматические тесты |
 | **CPM** (Central Package Management) | Все версии пакетов в `Directory.Packages.props` |
 | **DocFX** | Документация и справочник API |
@@ -40,18 +44,20 @@
 
 ```mermaid
 flowchart LR
-    App["GitSynchron.App<br/>Avalonia, MVVM, экраны"] --> Core["GitSynchron.Core<br/>модели, IGitHubService,<br/>GitHubService, JournalService"]
-    App --> Infra["GitSynchron.Infrastructure<br/>SQLite + Dapper, журнал, CSV"]
+    App["GitSynchron.App<br/>Avalonia, MVVM, экраны"] --> Core["GitSynchron.Core<br/>модели, IGitHubService, GitHubService,<br/>JournalService, SavedAccount, ITokenStore"]
+    App --> Infra["GitSynchron.Infrastructure<br/>SQLite + Dapper, журнал, CSV,<br/>accounts.json, хранилища токенов"]
     Infra --> Core
     Core -->|HttpClient| GH["GitHub REST API"]
     Infra --> DB[("gitsynchron.db<br/>таблица Log")]
+    Infra --> Json[("accounts.json<br/>метаданные аккаунтов")]
+    Infra --> Vault[["Хранилище паролей ОС<br/>Credential Manager / Keychain / libsecret"]]
     Tests["GitSynchron.Tests<br/>xUnit"] -.-> App
 ```
 
 | Проект | Что в нём |
 |---|---|
-| `GitSynchron.Core` | Модели, интерфейсы `IGitHubService` и `ILogRepository`, `GitHubService`, `JournalService`, ошибки. Не знает об интерфейсе и базе данных. |
-| `GitSynchron.Infrastructure` | Журнал: создание базы, `LogRepository`, экспорт CSV. |
+| `GitSynchron.Core` | Модели (в том числе `SavedAccount`, `TokenMask`, `TokenType`), интерфейсы `IGitHubService`, `ILogRepository`, `ISavedAccountsRepository`, `ITokenStore`, сервисы `GitHubService`, `GitHubTokenHeaders`, `JournalService`, ошибки. Не знает об интерфейсе, базе данных и файлах. |
+| `GitSynchron.Infrastructure` | Журнал: создание базы, `LogRepository`, экспорт CSV. Сохранённые аккаунты: `JsonSavedAccountsRepository` и хранилища токенов для Windows, macOS и Linux (`TokenStoreFactory`). |
 | `GitSynchron.App` | Окна Avalonia и view-модели экранов, DI. Экраны показываются внутри главного окна: `ViewLocator` подбирает представление по имени view-модели. |
 | `GitSynchron.Tests` | Тесты xUnit с поддельными объектами вместо сети и окон. |
 
@@ -59,7 +65,13 @@ flowchart LR
 
 CSV-файл журнала сохраняется в кодировке UTF-8 с BOM, а в качестве разделителя используется `;`: так Excel с русскими региональными настройками открывает русский текст без «кракозябр» и сразу раскладывает данные по столбцам.
 
-Подробнее — в статье [Архитектура](docs/articles/architecture.md).
+Подробнее — в статье [Архитектура](docs/articles/architecture.md). Схемы архитектуры и пользовательского сценария на доске: **[Архитектура проекта в Holst](https://app.holst.so/invite/0da17131-dcb8-41ec-a6e4-bef19f6e7975)** (только просмотр).
+
+## 💾 Сохранённые аккаунты
+
+По желанию (флажок **«Запомнить токен»**) программа запоминает аккаунт: в выпадающем списке на экране входа он показан так: `Yezhidze · ghp_…a1b2 · до 31.12.2026`. Сам токен хранится только в хранилище паролей операционной системы, а в файле `accounts.json` лежат лишь логин и другие данные без токена.
+
+Где лежат файл и токен, как удалить сохранённый токен и как устроено всё внутри — в статье [Сохранённые аккаунты](docs/articles/saved-accounts.md).
 
 ## 🚀 Сборка, запуск и тесты
 
@@ -83,12 +95,21 @@ dotnet test GitSynchron.sln
 
 Тесты написаны на xUnit и лежат в `tests/GitSynchron.Tests`. Сеть и GitHub в тестах не используются:
 вместо них подставляются поддельные объекты из папки `Fakes` (`FakeHttpHandler`, `FakeGitHubService`,
-`FakeLogRepository`, `FakeFileDialogService`), а журнал проверяется на настоящей SQLite в оперативной памяти.
+`FakeLogRepository`, `FakeFileDialogService`, `FakeTokenStore`, `FakeSavedAccountsRepository`, `FakeCommandRunner`, `FakeTimeProvider`),
+а журнал проверяется на настоящей SQLite в оперативной памяти. Настоящее хранилище паролей системы в CI не используется:
+единственный тест с настоящим Диспетчером учётных данных выполняется только на Windows и не в CI.
 
 | Папка / класс | Тестов | Что проверяет |
 |---|---|---|
-| `Services/GitHubServiceTests` | 16 | Адреса и заголовки запросов, постраничная загрузка, ошибки 401/403/404/429/5xx, нет сети, тайм-аут, отмена |
+| `Services/GitHubServiceTests` | 19 | Адреса и заголовки запросов, постраничная загрузка, ошибки 401/403/404/429/5xx, нет сети, тайм-аут, отмена, срок и права токена из заголовков ответа |
 | `ViewModels/LoginViewModelTests` | 4 | Кнопка «Войти», успешный и неудачный вход, запись входа в журнал |
+| `ViewModels/LoginViewModelSavedAccountsTests` | 16 | Выпадающий список, подстановка токена, «Запомнить токен», «Удалить из списка», удаление после 401, предупреждение о сроке, работа без хранилищ |
+| `Accounts/TokenMaskTests` | 9 | Вид токена по префиксу, последние 4 символа, короткий и пустой токен |
+| `Accounts/SavedAccountTests` | 6 | Текст для списка, создание записи после входа, в JSON нет токена |
+| `Accounts/SavedAccountExpiryTests` | 5 | Предупреждения «скоро истечёт» и «истёк» |
+| `Accounts/GitHubTokenHeadersTests` | 10 | Разбор заголовков срока действия и прав токена |
+| `Accounts/JsonSavedAccountsRepositoryTests` | 11 | Файл `accounts.json` во временной папке: чтение и запись, замена по логину без учёта регистра, удаление, испорченный файл, параллельная запись |
+| `Accounts/TokenStoreTests` | 13 | Выбор хранилища под систему, «не поддерживается», команды `security` и `secret-tool` (токен через stdin), настоящий Credential Manager только на Windows |
 | `ViewModels/ReposViewModelTests` | 11 | Загрузка, поиск, фильтры «Только форки» / «Только приватные», выбор, кнопка «Журнал» |
 | `ViewModels/ConfirmViewModelTests` | 2 | Подсчёт форков, обязательная галочка подтверждения |
 | `ViewModels/DeleteViewModelTests` | 9 | Удаление по одному, ошибки, «Остановить», запись каждого репозитория в журнал, «Сохранить отчёт» |
@@ -100,7 +121,7 @@ dotnet test GitSynchron.sln
 | `Journal/CsvExportTests` | 14 | Разделитель `;`, BOM, экранирование, заголовок, местное время, экспорт выбранных записей |
 | `Journal/JournalServiceTests` | 3 | Записи входа, загрузки, удаления и пропуска; ошибки базы не ломают программу |
 | `Journal/OperationSummaryTests` | 4 | Итог операции и текст отчёта |
-| **Всего** | **102** | |
+| **Всего** | **175** | |
 
 ## 📚 Документация (DocFX)
 
@@ -110,6 +131,7 @@ dotnet test GitSynchron.sln
 |---|---|
 | [Начало работы](docs/articles/getting-started.md) | Клонирование, сборка, запуск, настройка токена |
 | [Архитектура](docs/articles/architecture.md) | Проекты, зависимости, поток данных |
+| [Сохранённые аккаунты](docs/articles/saved-accounts.md) | `accounts.json`, хранилища паролей Windows/macOS/Linux, экран входа, удаление токена |
 | [GitHub API и интерфейс](docs/articles/github-and-ui.md) | `GitHubService`, ошибки, экраны, удаление и пропажа интернета, связь с журналом |
 | [База данных и журнал](docs/articles/journal.md) | Где лежит база, таблица `Log`, миграция, `OperationId`, CSV, окно журнала |
 | [CI/CD](docs/articles/ci-cd.md) | Задачи GitHub Actions, self-contained сборки, публикация на GitHub Pages |
@@ -148,13 +170,13 @@ GitSynchron/
 │   ├── docfx.json
 │   ├── index.md
 │   ├── toc.yml
-│   └── articles/ (architecture, ci-cd, getting-started, git-flow, github-and-ui, journal)
+│   └── articles/ (architecture, ci-cd, getting-started, git-flow, github-and-ui, journal, saved-accounts)
 ├── src/
-│   ├── GitSynchron.Core/            # Модели, IGitHubService, GitHubService, JournalService, ошибки
-│   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV
+│   ├── GitSynchron.Core/            # Модели, IGitHubService, GitHubService, JournalService, ошибки; SavedAccount, ITokenStore
+│   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV; accounts.json и хранилища токенов
 │   └── GitSynchron.App/             # Avalonia UI, view-модели экранов, DI
 └── tests/
-    └── GitSynchron.Tests/           # xUnit: Fakes, Services, ViewModels, Journal
+    └── GitSynchron.Tests/           # xUnit: Fakes, Services, ViewModels, Journal, Accounts
 ```
 
 ## 📄 Лицензия

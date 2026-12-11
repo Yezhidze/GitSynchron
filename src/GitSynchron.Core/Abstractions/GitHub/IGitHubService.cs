@@ -8,7 +8,10 @@ namespace GitSynchron.Core.Abstractions.GitHub;
 /// </summary>
 public interface IGitHubService
 {
-    /// <summary>Возвращает владельца токена. Так проверяется, что токен рабочий.</summary>
+    /// <summary>
+    /// Возвращает владельца токена. Так проверяется, что токен рабочий. Заодно в результат попадают
+    /// срок действия и права токена из заголовков ответа (<c>TokenExpiresAt</c>, <c>TokenScopes</c>).
+    /// </summary>
     /// <param name="token">Персональный токен доступа GitHub.</param>
     /// <param name="ct">Токен отмены операции.</param>
     /// <exception cref="Exceptions.GitHubApiException">Токен неверный или GitHub вернул ошибку.</exception>
