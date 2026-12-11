@@ -38,7 +38,17 @@ public sealed class GitHubService : IGitHubService
             throw new GitHubApiException("GitHub вернул пустой ответ о пользователе.");
         }
 
-        return user;
+        // Срок действия и права токена приходят в заголовках, а не в теле ответа.
+        // Поля init-only, поэтому собираем новый объект, а не дописываем в готовый.
+        return new GitHubUser
+        {
+            Id = user.Id,
+            Login = user.Login,
+            Name = user.Name,
+            AvatarUrl = user.AvatarUrl,
+            TokenExpiresAt = GitHubTokenHeaders.ReadExpiration(response.Headers),
+            TokenScopes = GitHubTokenHeaders.ReadScopes(response.Headers),
+        };
     }
 
     /// <inheritdoc />
