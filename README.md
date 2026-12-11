@@ -178,7 +178,3 @@ GitSynchron/
 └── tests/
     └── GitSynchron.Tests/           # xUnit: Fakes, Services, ViewModels, Journal, Accounts
 ```
-
-## 📄 Лицензия
-
-Пока не определена (MIT по умолчанию).
