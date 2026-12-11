@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using GitSynchron.App.Services;
+using GitSynchron.Core.Abstractions.Accounts;
 using GitSynchron.Core.Abstractions.GitHub;
 using GitSynchron.Core.Abstractions.Journal;
 using GitSynchron.Core.Models.GitHub;
@@ -17,8 +18,11 @@ public partial class MainViewModel : ViewModelBase
     private readonly JournalService _journal;
     private readonly ILogRepository _log;
     private readonly IFileDialogService _files;
+    private readonly ISavedAccountsRepository? _accounts;
+    private readonly ITokenStore? _tokens;
 
-    // Токен и пользователь после входа. Токен хранится только в памяти, на диск не пишется.
+    // Токен и пользователь после входа. Здесь токен только в памяти; на диск (в хранилище системы)
+    // его сохраняет экран входа, и только если пользователь поставил «Запомнить токен».
     private string _token = string.Empty;
     private GitHubUser? _user;
 
@@ -34,12 +38,17 @@ public partial class MainViewModel : ViewModelBase
     /// <param name="journal">Запись в журнал (вход, список, удаление).</param>
     /// <param name="log">Хранилище журнала для окна журнала.</param>
     /// <param name="files">Окно «Сохранить как…».</param>
-    public MainViewModel(IGitHubService gitHub, JournalService journal, ILogRepository log, IFileDialogService files)
+    /// <param name="accounts">Сохранённые аккаунты; <c>null</c> — выпадающего списка не будет.</param>
+    /// <param name="tokens">Хранилище токенов системы; <c>null</c> — запоминать токены нельзя.</param>
+    public MainViewModel(IGitHubService gitHub, JournalService journal, ILogRepository log, IFileDialogService files,
+        ISavedAccountsRepository? accounts = null, ITokenStore? tokens = null)
     {
         _gitHub = gitHub;
         _journal = journal;
         _log = log;
         _files = files;
+        _accounts = accounts;
+        _tokens = tokens;
         ShowLogin();
     }
 
@@ -50,9 +59,10 @@ public partial class MainViewModel : ViewModelBase
         _user = null;
         _reposViewModel = null;
 
-        var login = new LoginViewModel(_gitHub, _journal);
+        var login = new LoginViewModel(_gitHub, _journal, _accounts, _tokens);
         login.LoggedIn += OnLoggedIn;
         CurrentViewModel = login;
+        login.LoadSavedAccountsCommand.Execute(null);
     }
 
     /// <summary>После входа запоминает токен и пользователя и открывает список.</summary>

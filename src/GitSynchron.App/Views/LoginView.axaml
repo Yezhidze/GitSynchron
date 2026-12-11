@@ -3,11 +3,12 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:GitSynchron.App.ViewModels"
+    xmlns:acc="using:GitSynchron.Core.Models.Accounts"
     x:DataType="vm:LoginViewModel">
 
     <!-- Карточка входа по центру окна -->
     <StackPanel
-        Width="420"
+        Width="460"
         Spacing="12"
         HorizontalAlignment="Center"
         VerticalAlignment="Center">
@@ -19,13 +20,57 @@
             HorizontalAlignment="Center"
             Margin="0,0,0,12" />
 
+        <!-- Сохранённые аккаунты: блок виден, только если в списке что-то есть -->
+        <StackPanel Spacing="6" IsVisible="{Binding HasSavedAccounts}">
+            <TextBlock Text="Сохранённые аккаунты" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto">
+                <!-- Показываем DisplayText: логин, замаскированный токен и срок. Сам токен в списке не виден -->
+                <ComboBox
+                    ItemsSource="{Binding SavedAccounts}"
+                    SelectedItem="{Binding SelectedAccount}"
+                    PlaceholderText="Выберите аккаунт"
+                    HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="acc:SavedAccount">
+                            <TextBlock Text="{Binding DisplayText}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button
+                    Grid.Column="1"
+                    Margin="8,0,0,0"
+                    Content="Удалить из списка"
+                    Command="{Binding RemoveSelectedCommand}" />
+            </Grid>
+        </StackPanel>
+
         <TextBlock Text="Персональный токен GitHub" FontWeight="SemiBold" />
 
-        <!-- PasswordChar прячет токен точками, как пароль -->
+        <!-- PasswordChar прячет токен точками, как пароль; подставленный из хранилища токен тоже не виден -->
         <TextBox
             Text="{Binding Token}"
             PasswordChar="●"
             Watermark="ghp_xxxxxxxxxxxxxxxxxxxx" />
+
+        <!-- Флажок виден, только если в системе есть защищённое хранилище -->
+        <CheckBox
+            Content="Запомнить токен (в хранилище паролей системы)"
+            IsChecked="{Binding RememberToken}"
+            IsVisible="{Binding CanRemember}" />
+
+        <!-- Предупреждение о сроке действия токена -->
+        <Border
+            IsVisible="{Binding ExpiryWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            Background="{DynamicResource WarningBackgroundBrush}"
+            BorderBrush="{DynamicResource WarningBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="10,6">
+            <TextBlock
+                Text="{Binding ExpiryWarning}"
+                Foreground="{DynamicResource WarningTextBrush}"
+                TextWrapping="Wrap" />
+        </Border>
 
         <!-- IsDefault: кнопку можно нажать клавишей Enter -->
         <Button
@@ -44,6 +89,13 @@
             Text="{Binding ErrorMessage}"
             IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
             Foreground="{DynamicResource ErrorTextBrush}"
+            TextWrapping="Wrap" />
+
+        <!-- Информационное сообщение (например, аккаунт удалён из списка) -->
+        <TextBlock
+            Text="{Binding InfoMessage}"
+            IsVisible="{Binding InfoMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            Opacity="0.8"
             TextWrapping="Wrap" />
     </StackPanel>
 </UserControl>

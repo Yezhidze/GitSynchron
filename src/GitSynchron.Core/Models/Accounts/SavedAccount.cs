@@ -49,6 +49,36 @@ public sealed record SavedAccount
         ? "до " + expires.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
         : "бессрочный";
 
+    /// <summary>За сколько дней до окончания срока предупреждать пользователя.</summary>
+    public const int ExpiryWarningDays = 7;
+
+    /// <summary>
+    /// Предупреждение о сроке действия токена: если срок уже прошёл или закончится
+    /// в ближайшие <see cref="ExpiryWarningDays"/> дней. Иначе <c>null</c>.
+    /// </summary>
+    /// <param name="now">Текущее время. Передаётся снаружи, чтобы тест мог подставить своё.</param>
+    public string? GetExpiryWarning(DateTimeOffset now)
+    {
+        if (ExpiresAt is not { } expires)
+        {
+            return null;
+        }
+
+        string date = expires.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+        if (expires <= now)
+        {
+            return $"Срок действия токена истёк {date}. Создайте новый токен на GitHub.";
+        }
+
+        TimeSpan left = expires - now;
+        if (left <= TimeSpan.FromDays(ExpiryWarningDays))
+        {
+            int days = Math.Max(1, (int)Math.Ceiling(left.TotalDays));
+            return $"Токен перестанет действовать {date} (осталось дней: {days}). Создайте новый токен заранее.";
+        }
+
+        return null;
+    }
     /// <summary>
     /// Собирает запись по ответу GitHub и введённому токену. Из токена берётся только маска
     /// (<see cref="TokenMask"/>), поэтому сам токен в запись не попадает.
