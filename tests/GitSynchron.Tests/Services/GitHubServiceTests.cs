@@ -39,9 +39,9 @@ public sealed class GitHubServiceTests
     }
 
     [Fact]
-    public async Task GetCurrentUser_ReadsExpirationScopesAndAvatar_FromResponse()
+    public async Task GetCurrentUser_ReadsExpirationAndScopes_FromResponse()
     {
-        _handler.Returns(HttpStatusCode.OK, """{"id":5,"login":"Yezhidze","avatar_url":"https://avatars.githubusercontent.com/u/5"}""",
+        _handler.Returns(HttpStatusCode.OK, """{"id":5,"login":"Yezhidze"}""",
             response =>
             {
                 response.Headers.Add("github-authentication-token-expiration", "2026-12-31 00:00:00 UTC");
@@ -50,7 +50,6 @@ public sealed class GitHubServiceTests
 
         var user = await _service.GetCurrentUserAsync("t");
 
-        Assert.Equal("https://avatars.githubusercontent.com/u/5", user.AvatarUrl);
         Assert.Equal(new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero), user.TokenExpiresAt);
         Assert.Equal(new[] { "repo", "delete_repo" }, user.TokenScopes);
     }
@@ -64,7 +63,6 @@ public sealed class GitHubServiceTests
 
         Assert.Null(user.TokenExpiresAt);
         Assert.Empty(user.TokenScopes);
-        Assert.Null(user.AvatarUrl);
         Assert.Equal("Yezhidze", user.Login); // прежние поля читаются как раньше
     }
 

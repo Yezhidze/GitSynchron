@@ -45,7 +45,6 @@ public sealed class GitHubService : IGitHubService
             Id = user.Id,
             Login = user.Login,
             Name = user.Name,
-            AvatarUrl = user.AvatarUrl,
             TokenExpiresAt = GitHubTokenHeaders.ReadExpiration(response.Headers),
             TokenScopes = GitHubTokenHeaders.ReadScopes(response.Headers),
         };

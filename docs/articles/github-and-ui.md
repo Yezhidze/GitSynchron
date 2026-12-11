@@ -10,7 +10,7 @@
 
 | Метод | Запрос к GitHub | Что делает |
 |---|---|---|
-| `GetCurrentUserAsync` | `GET /user` | Проверяет токен и возвращает пользователя (`GitHubUser`) вместе с аватаром, сроком действия токена (заголовок `github-authentication-token-expiration`) и правами (`X-OAuth-Scopes`) |
+| `GetCurrentUserAsync` | `GET /user` | Проверяет токен и возвращает пользователя (`GitHubUser`) вместе со сроком действия токена (заголовок `github-authentication-token-expiration`) и правами (`X-OAuth-Scopes`) |
 | `GetRepositoriesAsync` | `GET /user/repos?per_page=100&page=N&affiliation=owner,collaborator,organization_member` | Загружает все репозитории (свои, где вы соавтор, и организаций) постранично, пока не придёт неполная или пустая страница |
 | `DeleteRepositoryAsync` | `DELETE /repos/{владелец}/{имя}` | Удаляет один репозиторий |
 

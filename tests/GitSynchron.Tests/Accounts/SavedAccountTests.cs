@@ -54,7 +54,6 @@ public sealed class SavedAccountTests
         var user = new GitHubUser
         {
             Login = "Yezhidze",
-            AvatarUrl = "https://avatars.githubusercontent.com/u/5",
             TokenExpiresAt = new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero),
             TokenScopes = new[] { "repo", "delete_repo" },
         };
@@ -63,7 +62,6 @@ public sealed class SavedAccountTests
         SavedAccount account = SavedAccount.FromLogin(user, token, now);
 
         Assert.Equal("Yezhidze", account.Login);
-        Assert.Equal("https://avatars.githubusercontent.com/u/5", account.AvatarUrl);
         Assert.Equal(TokenType.Classic, account.TokenType);
         Assert.Equal("a1b2", account.TokenTail);
         Assert.Equal(user.TokenExpiresAt, account.ExpiresAt);

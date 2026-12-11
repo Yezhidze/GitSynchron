@@ -14,9 +14,6 @@ public sealed record SavedAccount
     /// <summary>Логин на GitHub. Он же ключ: по нему аккаунт ищется и в списке, и в хранилище токенов.</summary>
     public string Login { get; init; } = string.Empty;
 
-    /// <summary>Адрес аватара; <c>null</c>, если GitHub его не вернул.</summary>
-    public string? AvatarUrl { get; init; }
-
     /// <summary>Вид токена: классический, fine-grained или неизвестный.</summary>
     public TokenType TokenType { get; init; }
 
@@ -94,7 +91,6 @@ public sealed record SavedAccount
         return new SavedAccount
         {
             Login = user.Login,
-            AvatarUrl = user.AvatarUrl,
             TokenType = mask.Type,
             TokenTail = mask.Tail,
             ExpiresAt = user.TokenExpiresAt,

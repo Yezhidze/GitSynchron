@@ -17,10 +17,6 @@ public sealed class GitHubUser
     [JsonPropertyName("name")]
     public string? Name { get; init; }
 
-    /// <summary>Адрес аватара; <c>null</c>, если GitHub его не вернул.</summary>
-    [JsonPropertyName("avatar_url")]
-    public string? AvatarUrl { get; init; }
-
     /// <summary>
     /// Когда токен перестанет действовать. Берётся не из тела ответа, а из заголовка
     /// <c>github-authentication-token-expiration</c>; <c>null</c>, если срока нет.

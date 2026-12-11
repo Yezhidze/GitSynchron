@@ -30,7 +30,6 @@ public sealed class JsonSavedAccountsRepositoryTests : IDisposable
     private static SavedAccount Account(string login, int day = 1) => new()
     {
         Login = login,
-        AvatarUrl = "https://avatars.githubusercontent.com/u/1",
         TokenType = TokenType.Classic,
         TokenTail = "a1b2",
         ExpiresAt = new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero),
@@ -54,7 +53,6 @@ public sealed class JsonSavedAccountsRepositoryTests : IDisposable
         var read = Assert.Single(await new JsonSavedAccountsRepository(_path).GetAllAsync());
 
         Assert.Equal(account.Login, read.Login);
-        Assert.Equal(account.AvatarUrl, read.AvatarUrl);
         Assert.Equal(TokenType.Classic, read.TokenType);
         Assert.Equal("a1b2", read.TokenTail);
         Assert.Equal(account.ExpiresAt, read.ExpiresAt);
@@ -144,6 +142,34 @@ public sealed class JsonSavedAccountsRepositoryTests : IDisposable
         Assert.Equal(20, (await _repository.GetAllAsync()).Count);
     }
 
+    [Fact]
+    public async Task OldFile_WithRemovedAvatarUrl_StillLoads()
+    {
+        // Файл, записанный прежней версией программы, содержит поле AvatarUrl.
+        // System.Text.Json по умолчанию пропускает незнакомые поля, поэтому такой файл читается без ошибки,
+        // а при следующем сохранении лишнее поле из него исчезает.
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        await File.WriteAllTextAsync(_path, """
+            [
+              {
+                "Login": "Yezhidze",
+                "AvatarUrl": "https://avatars.githubusercontent.com/u/1",
+                "TokenType": "Classic",
+                "TokenTail": "a1b2",
+                "ExpiresAt": null,
+                "Scopes": ["repo"],
+                "LastLoginAt": "2026-12-01T10:00:00+00:00"
+              }
+            ]
+            """);
+
+        var read = Assert.Single(await _repository.GetAllAsync());
+        Assert.Equal("Yezhidze", read.Login);
+        Assert.Equal("a1b2", read.TokenTail);
+
+        await _repository.SaveAsync(read);
+        Assert.DoesNotContain("AvatarUrl", await File.ReadAllTextAsync(_path));
+    }
     [Fact]
     public void DefaultPath_IsInAppDataGitSynchronFolder()
     {
