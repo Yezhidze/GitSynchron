@@ -10,11 +10,12 @@ GitSynchron построен по принципу чистой архитект
 Доменный слой, не зависящий от инфраструктуры и UI.
 
 - **Abstractions/** — интерфейсы сервисов и репозиториев
-  (`IGitHubService`, `ILogRepository`).
-- **Models/** — доменные модели (`Repo`, `GitHubUser`) и `Models/Journal`:
-  запись журнала `LogEntry` с перечислениями `LogAction` и `LogResult`, итог операции `OperationSummary`.
-- **Services/** — `GitHubService` (запросы к GitHub REST API),
-  `GitHubErrorTranslator` (понятные сообщения об ошибках) и `JournalService` (запись событий в журнал).
+  (`IGitHubService`, `ILogRepository`, `Accounts/ISavedAccountsRepository`, `Accounts/ITokenStore`).
+- **Models/** — доменные модели (`Repo`, `GitHubUser`), `Models/Journal`:
+  запись журнала `LogEntry` с перечислениями `LogAction` и `LogResult`, итог операции `OperationSummary`,
+  и `Models/Accounts`: сохранённый аккаунт `SavedAccount`, маска токена `TokenMask`, вид токена `TokenType`.
+- **Services/** — `GitHubService` (запросы к GitHub REST API), `GitHubTokenHeaders` (срок и права токена
+  из заголовков ответа), `GitHubErrorTranslator` (понятные сообщения об ошибках) и `JournalService` (запись событий в журнал).
 - **Exceptions/** — типизированные исключения домена (`GitHubApiException`,
   `GitSynchronException`).
 
@@ -25,8 +26,13 @@ GitSynchron построен по принципу чистой архитект
 - **Persistence/** — `LogDatabase` (путь к базе в папке данных пользователя и
   создание таблицы `Log` при первом запуске), `LogRepository` (запись, чтение и
   экспорт журнала в CSV через Dapper) и `CsvWriter` (разделитель `;`, экранирование значений).
+- **Accounts/** — `JsonSavedAccountsRepository`: список сохранённых аккаунтов в `accounts.json`
+  (только метаданные, без токенов), атомарная запись и `SemaphoreSlim`.
+- **Secrets/** — хранилища токенов: `WindowsCredentialTokenStore` (Credential Manager через P/Invoke),
+  `MacKeychainTokenStore` (`security`), `LinuxSecretToolTokenStore` (`secret-tool`), `UnsupportedTokenStore`,
+  фабрика `TokenStoreFactory` и запуск внешних программ `ICommandRunner` / `CommandRunner`.
 - **ServiceCollectionExtensions** — метод `AddGitSynchronInfrastructure()`
-  регистрирует журнал в DI и сразу создаёт базу, если её нет.
+  регистрирует журнал, сохранённые аккаунты и хранилище токенов в DI и сразу создаёт базу, если её нет.
 
 ### GitSynchron.App
 
@@ -42,7 +48,9 @@ GitSynchron построен по принципу чистой архитект
 
 ## Поток данных
 
-1. `LoginViewModel` проверяет токен через `IGitHubService.GetCurrentUserAsync`.
+1. `LoginViewModel` загружает сохранённые аккаунты (`ISavedAccountsRepository`); при выборе аккаунта токен
+   подставляется из `ITokenStore`. Токен проверяется через `IGitHubService.GetCurrentUserAsync`; при флажке
+   «Запомнить токен» токен уходит в хранилище системы, а метаданные — в `accounts.json`.
 2. `ReposViewModel` загружает все репозитории (`GetRepositoriesAsync`,
    постранично по 100), фильтрует и отмечает их.
 3. `ConfirmViewModel` показывает предупреждение, `DeleteViewModel` удаляет
@@ -52,7 +60,19 @@ GitSynchron построен по принципу чистой архитект
    удаления получают общий `OperationId`.
 5. `JournalViewModel` показывает журнал с фильтрами и выгружает показанные записи в CSV.
 
-Подробнее: [GitHub API и интерфейс](github-and-ui.md), [База данных и журнал](journal.md).
+Подробнее: [GitHub API и интерфейс](github-and-ui.md), [База данных и журнал](journal.md),
+[Сохранённые аккаунты](saved-accounts.md).
+
+Схемы архитектуры и пользовательского сценария: [Архитектура проекта в Holst](https://app.holst.so/invite/929a4806-97ef-4c56-b4fb-955af268d47c) (только просмотр).
+
+## Внешние системы
+
+| Система | Кто работает | Для чего |
+|---|---|---|
+| GitHub REST API | `GitHubService` (Core) | Проверка токена, список и удаление репозиториев |
+| `gitsynchron.db` (SQLite) | `LogRepository` (Infrastructure) | Журнал операций |
+| `accounts.json` | `JsonSavedAccountsRepository` (Infrastructure) | Метаданные сохранённых аккаунтов, без токенов |
+| Хранилище паролей ОС | `ITokenStore` (Infrastructure) | Сами токены: Credential Manager, Keychain, libsecret |
 
 ## Зависимости
 

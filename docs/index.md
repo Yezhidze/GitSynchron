@@ -25,7 +25,7 @@ GitSynchron/
 ├── ...
 ├── src/
 │   ├── GitSynchron.Core/            # Домен: Abstractions, Exceptions, Models, Services
-│   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV
+│   ├── GitSynchron.Infrastructure/  # Журнал: SQLite + Dapper, экспорт CSV; accounts.json и хранилища токенов
 │   └── GitSynchron.App/             # Avalonia UI + MVVM + DI
 ├── tests/
 │   └── GitSynchron.Tests/           # xUnit-тесты: Services, ViewModels, Journal, Fakes
@@ -38,5 +38,7 @@ GitSynchron/
 - [Архитектура](articles/architecture.md)
 - [GitHub API и интерфейс](articles/github-and-ui.md)
 - [База данных и журнал](articles/journal.md)
+- [Сохранённые аккаунты](articles/saved-accounts.md)
 - [CI/CD](articles/ci-cd.md)
 - [Git flow](articles/git-flow.md)
+- [Архитектура проекта в Holst](https://app.holst.so/invite/929a4806-97ef-4c56-b4fb-955af268d47c) — схемы архитектуры и пользовательского сценария (только просмотр)
