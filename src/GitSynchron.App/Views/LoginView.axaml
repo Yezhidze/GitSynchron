@@ -54,7 +54,7 @@
 
         <!-- Флажок виден, только если в системе есть защищённое хранилище -->
         <CheckBox
-            Content="Запомнить токен (в хранилище паролей системы)"
+            Content="Запомнить токен"
             IsChecked="{Binding RememberToken}"
             IsVisible="{Binding CanRemember}" />
 
